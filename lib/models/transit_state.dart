@@ -1,11 +1,11 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
 import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:geolocator/geolocator.dart';
 
 class TransitState extends ChangeNotifier {
-  // Locale State: true = Amharic, false = English
   bool isAmharic = false;
 
   void toggleLanguage() {
@@ -13,7 +13,6 @@ class TransitState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Wallet State
   double walletBalance = 184.50;
 
   bool deductFare(double fare) {
@@ -25,7 +24,12 @@ class TransitState extends ChangeNotifier {
     return false;
   }
 
-  // Real-Time Bus Telemetry
+  // REAL USER GPS LOCATION
+  LatLng? userCurrentLocation;
+  String userAddressName = "Megenagna Terminal (Default)";
+  bool isGpsLocating = false;
+
+  // Real-Time Bus Telemetry (From Hardware / Simulator)
   LatLng busLocation = const LatLng(9.0190, 38.7950);
   int etaMinutes = 4;
   double distanceKm = 1.8;
@@ -40,6 +44,61 @@ class TransitState extends ChangeNotifier {
   TransitState() {
     _initSocket();
     _fetchInitialTelemetry();
+    requestAndTrackUserLocation();
+  }
+
+  Future<void> requestAndTrackUserLocation() async {
+    isGpsLocating = true;
+    notifyListeners();
+
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        userAddressName = "Megenagna Terminal (መገናኛ)";
+        isGpsLocating = false;
+        notifyListeners();
+        return;
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          userAddressName = "Megenagna Terminal (መገናኛ)";
+          isGpsLocating = false;
+          notifyListeners();
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        userAddressName = "Megenagna Terminal (መገናኛ)";
+        isGpsLocating = false;
+        notifyListeners();
+        return;
+      }
+
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      userCurrentLocation = LatLng(position.latitude, position.longitude);
+      userAddressName = "My Current Location (${position.latitude.toStringAsFixed(3)}, ${position.longitude.toStringAsFixed(3)})";
+      isGpsLocating = false;
+      notifyListeners();
+
+      Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 10),
+      ).listen((Position updatedPos) {
+        userCurrentLocation = LatLng(updatedPos.latitude, updatedPos.longitude);
+        notifyListeners();
+      });
+
+    } catch (e) {
+      userAddressName = "Megenagna Terminal (መገናኛ)";
+      isGpsLocating = false;
+      notifyListeners();
+    }
   }
 
   void _fetchInitialTelemetry() async {

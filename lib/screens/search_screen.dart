@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/transit_state.dart';
 
@@ -13,19 +13,16 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  String selectedOrigin = "Megenagna Terminal (መገናኛ)";
   String selectedDestination = "Mexico Square (ሜክሲኮ)";
-  String activeFilter = "All"; // "All", "Anbessa", "Sheger", "LRT"
-  bool hasSearched = true;
+  String activeFilter = "All";
 
-  final List<String> commonHubs = [
-    "Mexico Square (ሜክሲኮ)",
-    "Piassa Churchill (ፒያሳ)",
-    "Bole Medhanealem (ቦሌ)",
-    "Tor Hailoch (ጦር ኃይሎች)",
-    "Stadium (ስታዲየም)",
-    "Ayat Terminal (አያት)",
-    "Shiromeda (ሽሮ ሜዳ)",
+  final List<Map<String, String>> popularDestinations = [
+    {"name": "Mexico Square (ሜክሲኮ)", "short": "Mexico", "icon": "🏁"},
+    {"name": "Piassa Churchill (ፒያሳ)", "short": "Piassa", "icon": "🏛️"},
+    {"name": "Bole Medhanealem (ቦሌ)", "short": "Bole", "icon": "✈️"},
+    {"name": "Tor Hailoch (ጦር ኃይሎች)", "short": "Tor Hailoch", "icon": "🏥"},
+    {"name": "Stadium Station (ስታዲየም)", "short": "Stadium", "icon": "🏟️"},
+    {"name": "Ayat Terminal (አያት)", "short": "Ayat", "icon": "🚆"},
   ];
 
   @override
@@ -34,7 +31,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final isAm = state.isAmharic;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FB),
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0F223A),
         elevation: 0,
@@ -45,11 +42,10 @@ class _SearchScreenState extends State<SearchScreen> {
               )
             : null,
         title: Text(
-          isAm ? "የጉዞ መስመር መፈለጊያ" : "Find Bus Routes",
+          isAm ? "የጉዞ መስመሮች" : "Transit Routes",
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17),
         ),
         actions: [
-          // WORKING GLOBAL LANGUAGE TOGGLE BUTTON
           TextButton.icon(
             onPressed: () => state.toggleLanguage(),
             icon: const Icon(Icons.language, color: Colors.cyanAccent, size: 16),
@@ -65,205 +61,170 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. CLEAR ROUTE INPUT CARD
+            // 1. SIMPLE UNIFIED ROUTE STRIP
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
               color: const Color(0xFF0F223A),
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))],
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    // Origin Field
-                    Row(
-                      children: [
-                        const Icon(Icons.my_location, color: Colors.teal, size: 20),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                    const Icon(Icons.alt_route, color: Color(0xFF0284C7), size: 26),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Text(isAm ? "የመነሻ ቦታ" : "STARTING POINT", style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey)),
-                              Text(selectedOrigin, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A))),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Divider(height: 1),
-                    ),
-                    // Destination Field (Dropdown Picker)
-                    Row(
-                      children: [
-                        const Icon(Icons.location_on, color: Colors.redAccent, size: 22),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(isAm ? "የመድረሻ ቦታ ይምረጡ" : "DESTINATION", style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey)),
-                              DropdownButtonHideUnderline(
-                                child: DropdownButton<String>(
-                                  value: selectedDestination,
-                                  isExpanded: true,
-                                  icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF0284C7)),
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F223A)),
-                                  items: commonHubs.map((hub) {
-                                    return DropdownMenuItem(value: hub, child: Text(hub));
-                                  }).toList(),
-                                  onChanged: (val) {
-                                    if (val != null) setState(() => selectedDestination = val);
-                                  },
+                              Text(isAm ? "መነሻ፡ " : "FROM: ", style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey)),
+                              Expanded(
+                                child: Text(
+                                  state.userAddressName.split('(')[0],
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Quick Destination Tap Pills
-                    Text(isAm ? "ፈጣን መዳረሻዎች፡" : "Popular Destinations:", style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey)),
-                    const SizedBox(height: 6),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _buildQuickPill("Mexico", "Mexico Square (ሜክሲኮ)"),
-                          _buildQuickPill("Piassa", "Piassa Churchill (ፒያሳ)"),
-                          _buildQuickPill("Bole", "Bole Medhanealem (ቦሌ)"),
-                          _buildQuickPill("Tor Hailoch", "Tor Hailoch (ጦር ኃይሎች)"),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Text(isAm ? "መዳረሻ፡ " : "TO: ", style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.teal)),
+                              Expanded(
+                                child: Text(
+                                  selectedDestination.split('(')[0],
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF0284C7)),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-
-                    // CLEAR ACTION BUTTON
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0284C7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          elevation: 2,
-                        ),
-                        onPressed: () {
-                          setState(() => hasSearched = true);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(isAm ? "ወደ $selectedDestination የሚሄዱ አውቶቡሶች ተገኝተዋል" : "Found direct buses to $selectedDestination"),
-                              duration: const Duration(seconds: 1),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.directions_bus, color: Colors.white, size: 20),
-                        label: Text(
-                          isAm ? "አውቶቡሶችን ፈልግ • FIND BUSES" : "FIND DIRECT BUSES",
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
-                        ),
-                      ),
+                    IconButton(
+                      icon: const Icon(Icons.my_location, color: Colors.teal, size: 20),
+                      onPressed: () => state.requestAndTrackUserLocation(),
                     ),
                   ],
                 ),
               ),
             ),
 
-            // 2. FILTER TABS (All / Anbessa / Sheger / LRT)
+            // 2. ONE-TAP DESTINATION CHIPS
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildFilterTab("All", isAm ? "ሁሉም" : "All Buses"),
-                    _buildFilterTab("Anbessa", isAm ? "አንበሳ" : "Anbessa"),
-                    _buildFilterTab("Sheger", isAm ? "ሸገር" : "Sheger"),
-                    _buildFilterTab("LRT", isAm ? "ቀላል ባቡር" : "Light Rail"),
-                  ],
-                ),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text(
+                isAm ? "ወዴት መጓዝ ይፈልጋሉ? (ይምረጡ)" : "Where are you heading? (Tap to pick)",
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
+              ),
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: popularDestinations.map((dest) {
+                  final isSelected = selectedDestination == dest["name"];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ChoiceChip(
+                      label: Text("${dest['icon']} ${dest['short']}"),
+                      selected: isSelected,
+                      selectedColor: const Color(0xFF0F223A),
+                      labelStyle: TextStyle(
+                        color: isSelected ? Colors.white : const Color(0xFF0F223A),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                      backgroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      onSelected: (val) {
+                        setState(() => selectedDestination = dest["name"]!);
+                      },
+                    ),
+                  );
+                }).toList(),
               ),
             ),
 
-            // 3. SEARCH RESULTS HEADER
+            // 3. VEHICLE TYPE FILTER (All / Anbessa / Sheger / LRT)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isAm ? "የቀጥታ አውቶቡሶች (በመድረሻ ሰዓት ቅደም ተከተል)" : "Available Buses (Lowest ETA First)",
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
-                      ),
-                      Text(
-                        "${selectedOrigin.split(' ')[0]} ➔ ${selectedDestination.split(' ')[0]}",
-                        style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: const Color(0xFFD1FAE5), borderRadius: BorderRadius.circular(6)),
-                    child: Text(isAm ? "የቀጥታ GPS" : "Live GPS", style: TextStyle(color: Colors.green.shade800, fontSize: 10, fontWeight: FontWeight.bold)),
-                  ),
+                  _buildPillTab("All", isAm ? "ሁሉም" : "All"),
+                  _buildPillTab("Anbessa", isAm ? "አንበሳ" : "Anbessa"),
+                  _buildPillTab("Sheger", isAm ? "ሸገር" : "Sheger"),
+                  _buildPillTab("LRT", isAm ? "ቀላል ባቡር" : "Light Rail"),
                 ],
               ),
             ),
 
-            // 4. CLEAR RESULT CARDS
+            // 4. CLEAN RANKED BUS RESULTS
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    isAm ? "ቀጣይ የሚመጡ አውቶቡሶች (በአነስተኛ ደቂቃ)" : "Incoming Buses (Sorted by Quickest)",
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black87),
+                  ),
+                  const Text("● Live GPS", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.green)),
+                ],
+              ),
+            ),
+
+            // CARD 1: FASTEST (LINE 4 ANBESSA)
             if (activeFilter == "All" || activeFilter == "Anbessa")
-              _buildBusCard(
+              _buildCleanBusCard(
                 isFastest: true,
-                badgeText: "Line 4 Anbessa",
+                badge: "Line 4 Anbessa",
+                badgeColor: const Color(0xFFD97706),
                 badgeBg: const Color(0xFFFEF3C7),
-                badgeColor: const Color(0xFF92400E),
                 busId: "ANB-1042",
                 eta: "${state.etaMinutes} MINS",
-                speed: "${state.speedKmh.toStringAsFixed(1)} km/h",
                 fare: "5.00 ETB",
-                crowd: isAm ? "መካከለኛ ሰው (62%)" : "Medium Crowd (62%)",
-                subtext: isAm ? "በቀጥታ በካርታው ለመከታተል ይጫኑ" : "Tap to track live on map",
+                info: "Gate 2 • ${state.speedKmh.toStringAsFixed(1)} km/h • 62% Crowd",
+                destination: selectedDestination.split('(')[0],
+                onTap: widget.onSelectBus,
                 isAm: isAm,
               ),
 
+            // CARD 2: LINE 12 SHEGER
             if (activeFilter == "All" || activeFilter == "Sheger")
-              _buildBusCard(
+              _buildCleanBusCard(
                 isFastest: false,
-                badgeText: "Line 12 Sheger Express",
-                badgeBg: const Color(0xFFBAE6FD),
-                badgeColor: const Color(0xFF0369A1),
+                badge: "Line 12 Sheger",
+                badgeColor: const Color(0xFF0284C7),
+                badgeBg: const Color(0xFFE0F2FE),
                 busId: "SHG-502",
                 eta: "${state.etaMinutes + 5} MINS",
-                speed: "28.0 km/h",
                 fare: "7.50 ETB",
-                crowd: isAm ? "ዝቅተኛ ሰው (34%)" : "Low Crowd (34%)",
-                subtext: isAm ? "በቀጥታ በካርታው ለመከታተል ይጫኑ" : "Tap to track live on map",
+                info: "Express Lane • 28.0 km/h • Low Crowd",
+                destination: selectedDestination.split('(')[0],
+                onTap: widget.onSelectBus,
                 isAm: isAm,
               ),
 
+            // CARD 3: LRT EAST-WEST
             if (activeFilter == "All" || activeFilter == "LRT")
-              _buildBusCard(
+              _buildCleanBusCard(
                 isFastest: false,
-                badgeText: "LRT Light Rail",
-                badgeBg: const Color(0xFF0F223A),
+                badge: "LRT Light Rail",
                 badgeColor: Colors.white,
+                badgeBg: const Color(0xFF0F223A),
                 busId: "LRT-EastWest",
-                eta: "${state.etaMinutes + 8} MINS",
-                speed: "35.0 km/h",
+                eta: "${state.etaMinutes + 9} MINS",
                 fare: "10.00 ETB",
-                crowd: isAm ? "ከፍተኛ አቅም" : "High Capacity Platform 1",
-                subtext: isAm ? "በቀጥታ በካርታው ለመከታተል ይጫኑ" : "Tap to track live on map",
+                info: "Platform 1 • 35 km/h • High Capacity",
+                destination: selectedDestination.split('(')[0],
+                onTap: widget.onSelectBus,
                 isAm: isAm,
               ),
 
@@ -274,22 +235,23 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildQuickPill(String label, String fullHub) {
-    final isSelected = selectedDestination == fullHub;
+  Widget _buildPillTab(String key, String label) {
+    final isSelected = activeFilter == key;
     return InkWell(
-      onTap: () => setState(() => selectedDestination = fullHub),
+      onTap: () => setState(() => activeFilter = key),
       child: Container(
         margin: const EdgeInsets.only(right: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF0284C7) : const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected ? const Color(0xFF0284C7) : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: isSelected ? const Color(0xFF0284C7) : Colors.grey.shade300),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 11,
-            fontWeight: FontWeight.bold,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             color: isSelected ? Colors.white : Colors.black87,
           ),
         ),
@@ -297,107 +259,88 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildFilterTab(String key, String label) {
-    final isSelected = activeFilter == key;
-    return InkWell(
-      onTap: () => setState(() => activeFilter = key),
-      child: Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF0F223A) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: isSelected ? const Color(0xFF0F223A) : Colors.grey.shade300),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.white : Colors.black87,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBusCard({
+  Widget _buildCleanBusCard({
     required bool isFastest,
-    required String badgeText,
-    required Color badgeBg,
+    required String badge,
     required Color badgeColor,
+    required Color badgeBg,
     required String busId,
     required String eta,
-    required String speed,
     required String fare,
-    required String crowd,
-    required String subtext,
+    required String info,
+    required String destination,
+    required VoidCallback? onTap,
     required bool isAm,
   }) {
-    return InkWell(
-      onTap: widget.onSelectBus,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: isFastest ? Border.all(color: const Color(0xFF0284C7), width: 1.5) : Border.all(color: Colors.grey.shade200),
-          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(6)),
-                      child: Text(badgeText, style: TextStyle(color: badgeColor, fontWeight: FontWeight.bold, fontSize: 11)),
-                    ),
-                    if (isFastest) ...[
-                      const SizedBox(width: 6),
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: isFastest ? Border.all(color: const Color(0xFF0284C7), width: 1.8) : Border.all(color: Colors.grey.shade200),
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(4)),
-                        child: Text(isAm ? "⚡ ፈጣን" : "⚡ FASTEST", style: const TextStyle(color: Color(0xFF15803D), fontSize: 9, fontWeight: FontWeight.bold)),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(6)),
+                        child: Text(badge, style: TextStyle(color: badgeColor, fontWeight: FontWeight.bold, fontSize: 11)),
                       ),
+                      if (isFastest) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(color: const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(4)),
+                          child: Text(isAm ? "⚡ ፈጣን" : "⚡ FASTEST", style: const TextStyle(color: Color(0xFF15803D), fontSize: 9, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                Text(
-                  eta,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0284C7)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(busId, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F223A))),
-                    const SizedBox(height: 2),
-                    Text("$crowd • $speed", style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                  ],
-                ),
-                Text(fare, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F223A))),
-              ],
-            ),
-            const Divider(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(subtext, style: const TextStyle(fontSize: 11, color: Color(0xFF0284C7), fontWeight: FontWeight.w600)),
-                const Icon(Icons.arrow_forward_ios, size: 12, color: Color(0xFF0284C7)),
-              ],
-            ),
-          ],
+                  ),
+                  Text(
+                    eta,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0284C7)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("➔ $destination", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A))),
+                      const SizedBox(height: 2),
+                      Text(info, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                    ],
+                  ),
+                  Text(fare, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A))),
+                ],
+              ),
+              const Divider(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    isAm ? "በቀጥታ በካርታው ለመከታተል ይጫኑ" : "TAP TO TRACK ON LIVE MAP",
+                    style: const TextStyle(fontSize: 10, color: Color(0xFF0284C7), fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                  ),
+                  const Icon(Icons.arrow_forward_ios, size: 11, color: Color(0xFF0284C7)),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
