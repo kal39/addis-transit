@@ -1,0 +1,4885 @@
+{
+  "bus_stops": [
+    {
+      "id": "STOP_01",
+      "name": "1. Megenagna Terminal",
+      "lat": 9.0197,
+      "lng": 38.7989,
+      "order": 1
+    },
+    {
+      "id": "STOP_02",
+      "name": "2. Haya Hulet",
+      "lat": 9.0155,
+      "lng": 38.782,
+      "order": 2
+    },
+    {
+      "id": "STOP_03",
+      "name": "3. Bambis / St. Urael",
+      "lat": 9.013,
+      "lng": 38.771,
+      "order": 3
+    },
+    {
+      "id": "STOP_04",
+      "name": "4. Stadium (Gate 3)",
+      "lat": 9.0105,
+      "lng": 38.7578,
+      "order": 4
+    },
+    {
+      "id": "STOP_05",
+      "name": "5. Mexico Square (Terminal)",
+      "lat": 9.0108,
+      "lng": 38.7444,
+      "order": 5
+    }
+  ],
+  "fleet": [
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "driver": "Kassahun Tadesse (ID: DR-402)",
+      "line": "Line 4 Anbessa Express",
+      "route": "Megenagna ➔ Mexico",
+      "category": "Delayed",
+      "speedKmh": 26.5,
+      "capacity": "62% (48/70)",
+      "nextStop": "Stadium Station (Gate 3)",
+      "etaMinutes": 14,
+      "lat": 9.0185,
+      "lng": 38.793,
+      "heading": 240
+    },
+    {
+      "busId": "SHG-502",
+      "company": "Sheger Express",
+      "driver": "Almaz Kebede (ID: DR-118)",
+      "line": "Line 12 Sheger",
+      "route": "Bole ➔ Mexico",
+      "category": "Delayed",
+      "speedKmh": 28,
+      "capacity": "45% (32/70)",
+      "nextStop": "Haya Hulet",
+      "etaMinutes": 19,
+      "lat": 9.0155,
+      "lng": 38.782
+    },
+    {
+      "busId": "ANB-1088",
+      "company": "Anbessa City Bus",
+      "driver": "Yohannes Bekele (ID: DR-883)",
+      "line": "Line 4B Anbessa",
+      "route": "Megenagna ➔ Stadium",
+      "category": "Delayed",
+      "speedKmh": 8.5,
+      "capacity": "88% (62/70)",
+      "nextStop": "Bambis Traffic Crawl",
+      "etaMinutes": 24,
+      "lat": 9.013,
+      "lng": 38.771
+    },
+    {
+      "busId": "ANB-1015",
+      "company": "Anbessa City Bus",
+      "driver": "Mulugeta Haile (ID: DR-209)",
+      "line": "Line 22 Anbessa",
+      "route": "Shiromeda ➔ Stadium",
+      "category": "Delayed",
+      "speedKmh": 0,
+      "capacity": "0% (Empty)",
+      "nextStop": "Megenagna Depot Bay 4",
+      "etaMinutes": 10,
+      "lat": 9.0197,
+      "lng": 38.7989
+    }
+  ],
+  "telemetry_logs": [
+    {
+      "id": 1,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:40:52.475Z"
+    },
+    {
+      "id": 2,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:40:55.421Z"
+    },
+    {
+      "id": 3,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:40:58.417Z"
+    },
+    {
+      "id": 4,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:41:01.432Z"
+    },
+    {
+      "id": 5,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:41:04.430Z"
+    },
+    {
+      "id": 6,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:41:07.436Z"
+    },
+    {
+      "id": 7,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:41:10.437Z"
+    },
+    {
+      "id": 8,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:41:13.449Z"
+    },
+    {
+      "id": 9,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:41:16.460Z"
+    },
+    {
+      "id": 10,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:41:19.466Z"
+    },
+    {
+      "id": 11,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:41:22.477Z"
+    },
+    {
+      "id": 12,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:41:25.480Z"
+    },
+    {
+      "id": 13,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:41:28.485Z"
+    },
+    {
+      "id": 14,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:41:31.496Z"
+    },
+    {
+      "id": 15,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:41:34.500Z"
+    },
+    {
+      "id": 16,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:41:37.512Z"
+    },
+    {
+      "id": 17,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:41:40.521Z"
+    },
+    {
+      "id": 18,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:41:43.529Z"
+    },
+    {
+      "id": 19,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:41:46.540Z"
+    },
+    {
+      "id": 20,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:41:49.542Z"
+    },
+    {
+      "id": 21,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:41:52.553Z"
+    },
+    {
+      "id": 22,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:41:55.561Z"
+    },
+    {
+      "id": 23,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:41:58.571Z"
+    },
+    {
+      "id": 24,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:42:01.573Z"
+    },
+    {
+      "id": 25,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:42:04.577Z"
+    },
+    {
+      "id": 26,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:42:07.578Z"
+    },
+    {
+      "id": 27,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:42:10.581Z"
+    },
+    {
+      "id": 28,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:42:13.588Z"
+    },
+    {
+      "id": 29,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:42:16.596Z"
+    },
+    {
+      "id": 30,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:42:19.599Z"
+    },
+    {
+      "id": 31,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:42:22.608Z"
+    },
+    {
+      "id": 32,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:42:25.616Z"
+    },
+    {
+      "id": 33,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:42:28.621Z"
+    },
+    {
+      "id": 34,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:42:31.632Z"
+    },
+    {
+      "id": 35,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:42:34.634Z"
+    },
+    {
+      "id": 36,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:42:37.647Z"
+    },
+    {
+      "id": 37,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:42:40.656Z"
+    },
+    {
+      "id": 38,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:42:43.666Z"
+    },
+    {
+      "id": 39,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:42:46.668Z"
+    },
+    {
+      "id": 40,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:42:49.678Z"
+    },
+    {
+      "id": 41,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:42:52.691Z"
+    },
+    {
+      "id": 42,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:42:55.694Z"
+    },
+    {
+      "id": 43,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:42:58.700Z"
+    },
+    {
+      "id": 44,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:43:01.719Z"
+    },
+    {
+      "id": 45,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:43:04.714Z"
+    },
+    {
+      "id": 46,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:43:07.731Z"
+    },
+    {
+      "id": 47,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:43:10.734Z"
+    },
+    {
+      "id": 48,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:43:13.744Z"
+    },
+    {
+      "id": 49,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:43:16.749Z"
+    },
+    {
+      "id": 50,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:43:19.755Z"
+    },
+    {
+      "id": 51,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:43:22.755Z"
+    },
+    {
+      "id": 52,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:43:25.758Z"
+    },
+    {
+      "id": 53,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:43:28.761Z"
+    },
+    {
+      "id": 54,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:43:31.764Z"
+    },
+    {
+      "id": 55,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:43:34.777Z"
+    },
+    {
+      "id": 56,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:43:37.784Z"
+    },
+    {
+      "id": 57,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:43:40.793Z"
+    },
+    {
+      "id": 58,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:43:43.801Z"
+    },
+    {
+      "id": 59,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:43:46.807Z"
+    },
+    {
+      "id": 60,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:43:49.810Z"
+    },
+    {
+      "id": 61,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:43:52.808Z"
+    },
+    {
+      "id": 62,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:43:55.812Z"
+    },
+    {
+      "id": 63,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:43:58.817Z"
+    },
+    {
+      "id": 64,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:44:01.818Z"
+    },
+    {
+      "id": 65,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:44:04.830Z"
+    },
+    {
+      "id": 66,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:44:07.835Z"
+    },
+    {
+      "id": 67,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:44:10.837Z"
+    },
+    {
+      "id": 68,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:44:13.838Z"
+    },
+    {
+      "id": 69,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:44:16.848Z"
+    },
+    {
+      "id": 70,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:44:19.853Z"
+    },
+    {
+      "id": 71,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:44:22.855Z"
+    },
+    {
+      "id": 72,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:44:25.869Z"
+    },
+    {
+      "id": 73,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:44:28.868Z"
+    },
+    {
+      "id": 74,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:44:31.883Z"
+    },
+    {
+      "id": 75,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:44:34.887Z"
+    },
+    {
+      "id": 76,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:44:37.894Z"
+    },
+    {
+      "id": 77,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:44:40.902Z"
+    },
+    {
+      "id": 78,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:44:43.900Z"
+    },
+    {
+      "id": 79,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:44:46.904Z"
+    },
+    {
+      "id": 80,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:44:49.919Z"
+    },
+    {
+      "id": 81,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:44:52.935Z"
+    },
+    {
+      "id": 82,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:44:55.938Z"
+    },
+    {
+      "id": 83,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:44:58.942Z"
+    },
+    {
+      "id": 84,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:45:01.950Z"
+    },
+    {
+      "id": 85,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:45:04.954Z"
+    },
+    {
+      "id": 86,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:45:07.955Z"
+    },
+    {
+      "id": 87,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:45:10.969Z"
+    },
+    {
+      "id": 88,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:45:13.976Z"
+    },
+    {
+      "id": 89,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:45:16.989Z"
+    },
+    {
+      "id": 90,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:45:19.991Z"
+    },
+    {
+      "id": 91,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:45:22.998Z"
+    },
+    {
+      "id": 92,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:45:25.997Z"
+    },
+    {
+      "id": 93,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:45:29.005Z"
+    },
+    {
+      "id": 94,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:45:32.013Z"
+    },
+    {
+      "id": 95,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:45:35.019Z"
+    },
+    {
+      "id": 96,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:45:38.017Z"
+    },
+    {
+      "id": 97,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:45:41.020Z"
+    },
+    {
+      "id": 98,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:45:44.027Z"
+    },
+    {
+      "id": 99,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:45:47.028Z"
+    },
+    {
+      "id": 100,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:45:50.032Z"
+    },
+    {
+      "id": 101,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:45:53.043Z"
+    },
+    {
+      "id": 102,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:45:56.047Z"
+    },
+    {
+      "id": 103,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:45:59.047Z"
+    },
+    {
+      "id": 104,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:46:02.051Z"
+    },
+    {
+      "id": 105,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:46:05.059Z"
+    },
+    {
+      "id": 106,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:46:08.060Z"
+    },
+    {
+      "id": 107,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:46:11.069Z"
+    },
+    {
+      "id": 108,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:46:14.080Z"
+    },
+    {
+      "id": 109,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:46:17.088Z"
+    },
+    {
+      "id": 110,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:46:20.097Z"
+    },
+    {
+      "id": 111,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:46:23.099Z"
+    },
+    {
+      "id": 112,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:46:26.106Z"
+    },
+    {
+      "id": 113,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:46:29.116Z"
+    },
+    {
+      "id": 114,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:46:32.119Z"
+    },
+    {
+      "id": 115,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:46:35.127Z"
+    },
+    {
+      "id": 116,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:46:38.136Z"
+    },
+    {
+      "id": 117,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:46:41.143Z"
+    },
+    {
+      "id": 118,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:46:44.149Z"
+    },
+    {
+      "id": 119,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:46:47.151Z"
+    },
+    {
+      "id": 120,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:46:50.160Z"
+    },
+    {
+      "id": 121,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:46:53.166Z"
+    },
+    {
+      "id": 122,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:46:56.180Z"
+    },
+    {
+      "id": 123,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:46:59.187Z"
+    },
+    {
+      "id": 124,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:47:02.199Z"
+    },
+    {
+      "id": 125,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:47:05.213Z"
+    },
+    {
+      "id": 126,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:47:08.219Z"
+    },
+    {
+      "id": 127,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:47:11.235Z"
+    },
+    {
+      "id": 128,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:47:14.234Z"
+    },
+    {
+      "id": 129,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:47:17.240Z"
+    },
+    {
+      "id": 130,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:47:20.246Z"
+    },
+    {
+      "id": 131,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:47:23.251Z"
+    },
+    {
+      "id": 132,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:47:26.251Z"
+    },
+    {
+      "id": 133,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:47:29.255Z"
+    },
+    {
+      "id": 134,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:47:32.252Z"
+    },
+    {
+      "id": 135,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:47:35.266Z"
+    },
+    {
+      "id": 136,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:47:38.277Z"
+    },
+    {
+      "id": 137,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:47:41.279Z"
+    },
+    {
+      "id": 138,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:47:44.287Z"
+    },
+    {
+      "id": 139,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:47:47.295Z"
+    },
+    {
+      "id": 140,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:47:50.298Z"
+    },
+    {
+      "id": 141,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:47:53.293Z"
+    },
+    {
+      "id": 142,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:47:56.294Z"
+    },
+    {
+      "id": 143,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:47:59.301Z"
+    },
+    {
+      "id": 144,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:48:02.308Z"
+    },
+    {
+      "id": 145,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:48:05.308Z"
+    },
+    {
+      "id": 146,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:48:08.329Z"
+    },
+    {
+      "id": 147,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:48:11.326Z"
+    },
+    {
+      "id": 148,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:48:14.324Z"
+    },
+    {
+      "id": 149,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:48:17.329Z"
+    },
+    {
+      "id": 150,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:48:20.336Z"
+    },
+    {
+      "id": 151,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:48:23.347Z"
+    },
+    {
+      "id": 152,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:48:26.356Z"
+    },
+    {
+      "id": 153,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:48:29.369Z"
+    },
+    {
+      "id": 154,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:48:32.375Z"
+    },
+    {
+      "id": 155,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:48:35.385Z"
+    },
+    {
+      "id": 156,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:48:38.391Z"
+    },
+    {
+      "id": 157,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:48:41.400Z"
+    },
+    {
+      "id": 158,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:48:44.409Z"
+    },
+    {
+      "id": 159,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:48:47.421Z"
+    },
+    {
+      "id": 160,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:48:50.424Z"
+    },
+    {
+      "id": 161,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:48:53.439Z"
+    },
+    {
+      "id": 162,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:48:56.437Z"
+    },
+    {
+      "id": 163,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:48:59.452Z"
+    },
+    {
+      "id": 164,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:49:02.456Z"
+    },
+    {
+      "id": 165,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:49:05.468Z"
+    },
+    {
+      "id": 166,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:49:08.472Z"
+    },
+    {
+      "id": 167,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:49:11.484Z"
+    },
+    {
+      "id": 168,
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:49:14.486Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:49:20.547Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:49:23.523Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:49:26.524Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:49:29.531Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:49:32.538Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:49:35.549Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:49:38.553Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:49:41.570Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:49:44.584Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:49:47.594Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:49:50.597Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:49:53.604Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:49:56.605Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:49:59.620Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:50:02.624Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:50:05.631Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:50:08.634Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:50:11.637Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:50:14.650Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:50:17.653Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:50:20.659Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:50:23.663Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:50:26.674Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:50:29.679Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:50:32.689Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:50:35.689Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:50:38.693Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:50:41.702Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:50:44.697Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:50:47.705Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:50:50.708Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:50:53.722Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:50:56.721Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:50:59.721Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:51:02.734Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:51:05.738Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:51:08.743Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:51:11.757Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:51:14.758Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:51:17.765Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:51:20.768Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:51:23.778Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:51:26.779Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:51:29.784Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:51:32.796Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:51:35.802Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:51:38.811Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:51:41.816Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:51:44.838Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:51:47.834Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:51:50.838Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:51:53.845Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:51:56.845Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:51:59.862Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:52:02.861Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:52:05.877Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:52:08.875Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:52:11.886Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:52:14.888Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:52:17.896Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:52:20.899Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:52:23.908Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:52:26.910Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:52:29.921Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:52:32.928Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:52:35.942Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:52:38.946Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:52:41.961Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:52:44.971Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:52:47.983Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:52:50.985Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:52:53.992Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:52:57.002Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:53:00.002Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:53:03.006Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:53:06.007Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:53:09.018Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:53:12.033Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:53:15.035Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:53:18.038Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:53:21.041Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:53:24.048Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:53:27.056Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:53:30.057Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:53:33.065Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:53:36.066Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:53:39.080Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:53:42.093Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:53:45.095Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:53:48.113Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:53:51.115Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:53:54.122Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:53:57.132Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:54:00.138Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:54:03.141Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:54:06.148Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:54:09.159Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:54:12.169Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:54:15.171Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:54:18.185Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:54:21.187Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:54:24.205Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:54:27.205Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:54:30.221Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:54:33.227Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:54:36.228Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:54:39.233Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:54:42.243Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:54:45.249Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:54:48.265Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:54:51.266Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:54:54.280Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:54:57.279Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0197,
+        "lng": 38.7989
+      },
+      "speedKmh": 22,
+      "heading": 240,
+      "distanceKm": 6.07,
+      "etaMinutes": 17,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:55:00.280Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0185,
+        "lng": 38.793
+      },
+      "speedKmh": 26.5,
+      "heading": 240,
+      "distanceKm": 5.41,
+      "etaMinutes": 12,
+      "status": "On Time",
+      "nextStop": "1. Megenagna Terminal",
+      "recordedAt": "2026-12-18T16:55:03.279Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0155,
+        "lng": 38.782
+      },
+      "speedKmh": 18,
+      "heading": 240,
+      "distanceKm": 4.16,
+      "etaMinutes": 14,
+      "status": "On Time",
+      "nextStop": "2. Haya Hulet",
+      "recordedAt": "2026-12-18T16:55:06.280Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.014,
+        "lng": 38.775
+      },
+      "speedKmh": 24,
+      "heading": 240,
+      "distanceKm": 3.38,
+      "etaMinutes": 8,
+      "status": "On Time",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:55:09.285Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.013,
+        "lng": 38.771
+      },
+      "speedKmh": 12,
+      "heading": 240,
+      "distanceKm": 2.93,
+      "etaMinutes": 15,
+      "status": "Moderate Traffic",
+      "nextStop": "3. Bambis / St. Urael",
+      "recordedAt": "2026-12-18T16:55:12.296Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0105,
+        "lng": 38.7578
+      },
+      "speedKmh": 28,
+      "heading": 240,
+      "distanceKm": 1.47,
+      "etaMinutes": 3,
+      "status": "On Time",
+      "nextStop": "4. Stadium (Gate 3)",
+      "recordedAt": "2026-12-18T16:55:15.303Z"
+    },
+    {
+      "busId": "ANB-1042",
+      "company": "Anbessa City Bus",
+      "line": "Line 4 Anbessa Express",
+      "currentLocation": {
+        "lat": 9.0108,
+        "lng": 38.7444
+      },
+      "speedKmh": 0,
+      "heading": 240,
+      "distanceKm": 0,
+      "etaMinutes": 1,
+      "status": "Heavy Congestion",
+      "nextStop": "5. Mexico Square (Terminal)",
+      "recordedAt": "2026-12-18T16:55:18.300Z"
+    }
+  ],
+  "alerts": [
+    {
+      "id": 1797612368443,
+      "message": "Heavy traffic slowdown near Bambis Station (+5m delay)",
+      "severity": "warning",
+      "corridor": "Line 4",
+      "issuedAt": "7:46:08 PM"
+    }
+  ]
+}

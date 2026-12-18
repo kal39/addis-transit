@@ -13,11 +13,69 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
 // ==============================================================================
-// 1. PERSISTENT JSON DATABASE FILE (Zero downloads needed)
+// 1. DATABASE & INITIAL SEEDS
 // ==============================================================================
 const dbFilePath = path.resolve(__dirname, 'database.json');
 
-// Default database structure with Addis Ababa transit seeds
+const initialFleetArray = [
+  {
+    busId: "ANB-1042",
+    company: "Anbessa City Bus",
+    driver: "Kassahun Tadesse (ID: DR-402)",
+    line: "Line 4 Anbessa Express",
+    route: "Megenagna ➔ Mexico",
+    category: "On Time",
+    speedKmh: 24.5,
+    capacity: "62% (48/70)",
+    nextStop: "Stadium Station (Gate 3)",
+    etaMinutes: 4,
+    lat: 9.0125,
+    lng: 38.7660
+  },
+  {
+    busId: "SHG-502",
+    company: "Sheger Express",
+    driver: "Almaz Kebede (ID: DR-118)",
+    line: "Line 12 Sheger",
+    route: "Bole ➔ Mexico",
+    category: "On Time",
+    speedKmh: 28.0,
+    capacity: "45% (32/70)",
+    nextStop: "Haya Hulet",
+    etaMinutes: 9,
+    lat: 9.0155,
+    lng: 38.7820
+  },
+  {
+    busId: "ANB-1088",
+    company: "Anbessa City Bus",
+    driver: "Yohannes Bekele (ID: DR-883)",
+    line: "Line 4B Anbessa",
+    route: "Megenagna ➔ Stadium",
+    category: "Delayed",
+    speedKmh: 8.5,
+    capacity: "88% (62/70)",
+    nextStop: "Bambis Traffic Crawl",
+    etaMinutes: 14,
+    lat: 9.0130,
+    lng: 38.7710
+  },
+  {
+    busId: "ANB-1015",
+    company: "Anbessa City Bus",
+    driver: "Mulugeta Haile (ID: DR-209)",
+    line: "Line 22 Anbessa",
+    route: "Shiromeda ➔ Stadium",
+    category: "Standby",
+    speedKmh: 0.0,
+    capacity: "0% (Empty)",
+    nextStop: "Megenagna Depot Bay 4",
+    etaMinutes: 0,
+    lat: 9.0197,
+    lng: 38.7989
+  }
+];
+
 const defaultData = {
   bus_stops: [
     { id: "STOP_01", name: "1. Megenagna Terminal", lat: 9.0197, lng: 38.7989, order: 1 },
@@ -26,27 +84,28 @@ const defaultData = {
     { id: "STOP_04", name: "4. Stadium (Gate 3)", lat: 9.0105, lng: 38.7578, order: 4 },
     { id: "STOP_05", name: "5. Mexico Square (Terminal)", lat: 9.0108, lng: 38.7444, order: 5 }
   ],
-  fleet: {
-    "ANB-1042": {
-      busId: "ANB-1042",
-      company: "Anbessa City Bus",
-      line: "Line 4 Anbessa Express",
-      route: "Megenagna ➔ Mexico Square"
-    }
-  },
-  telemetry_logs: []
+  fleet: initialFleetArray,
+  transactions: [
+    { txId: "TX-94820", passenger: "Abebe Bikila", provider: "Telebirr", account: "0911••••42", amount: "5.00 ETB", busId: "ANB-1042", station: "Megenagna Gate 2", time: "18:48:12" },
+    { txId: "TX-94819", passenger: "Tigist Assefa", provider: "CBE Birr", account: "1000••••89", amount: "7.50 ETB", busId: "SHG-502", station: "Haya Hulet", time: "18:47:05" },
+    { txId: "TX-94818", passenger: "Dawit Mengistu", provider: "Telebirr", account: "0923••••67", amount: "5.00 ETB", busId: "ANB-1042", station: "Bambis Stop", time: "18:45:30" }
+  ],
+  active_delays: []
 };
 
-// Load or create the database file
 function loadDB() {
   if (!fs.existsSync(dbFilePath)) {
     fs.writeFileSync(dbFilePath, JSON.stringify(defaultData, null, 2), 'utf8');
-    console.log("[DATABASE INITIALIZED] Created permanent database file: database.json");
     return defaultData;
   }
   try {
-    const raw = fs.readFileSync(dbFilePath, 'utf8');
-    return JSON.parse(raw);
+    let parsed = JSON.parse(fs.readFileSync(dbFilePath, 'utf8'));
+    // Auto-fix if fleet is an Object instead of Array
+    if (!Array.isArray(parsed.fleet)) {
+      parsed.fleet = initialFleetArray;
+      fs.writeFileSync(dbFilePath, JSON.stringify(parsed, null, 2), 'utf8');
+    }
+    return parsed;
   } catch (e) {
     return defaultData;
   }
@@ -55,138 +114,125 @@ function loadDB() {
 function saveDB(data) {
   try {
     fs.writeFileSync(dbFilePath, JSON.stringify(data, null, 2), 'utf8');
-  } catch (err) {
-    console.error("[DATABASE WRITE ERROR]:", err.message);
-  }
+  } catch (err) {}
 }
 
 let db = loadDB();
+let liveStats = { activeCommuters: 1, totalFaresCollectedETB: 125.00, networkLatencyMs: 24.5 };
 
 // ==============================================================================
-// 2. KINEMATIC & DISTANCE FORMULAS
+// 2. TELEMETRY & ROUTE DELAY ENGINE
 // ==============================================================================
-function calculateDistanceKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = 
-    Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-    Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  return parseFloat((R * c).toFixed(2));
-}
-
-function computeETA(distanceKm, speedKmh) {
-  const effectiveSpeed = speedKmh < 5.0 ? 12.0 : speedKmh;
-  return Math.max(1, Math.round((distanceKm / effectiveSpeed) * 60));
-}
-
-// ==============================================================================
-// 3. API ENDPOINTS: STORE & FETCH
-// ==============================================================================
-
-// STORE (WRITE): Receives telemetry and permanently writes to database.json
 app.post('/api/v1/telemetry', (req, res) => {
-  const { busId, lat, lng, speed, heading } = req.body;
+  const { busId, lat, lng, speed, heading, sentAt } = req.body;
+  if (!busId) return res.status(400).json({ error: "Missing busId" });
 
-  if (!busId || lat === undefined || lng === undefined) {
-    return res.status(400).json({ error: "Invalid telemetry payload" });
+  if (sentAt) liveStats.networkLatencyMs = Math.max(8, Date.now() - parseInt(sentAt));
+
+  // Safe search regardless of array format
+  let fleetList = Array.isArray(db.fleet) ? db.fleet : Object.values(db.fleet);
+  let bus = fleetList.find(b => b.busId === busId);
+
+  if (bus) {
+    bus.lat = parseFloat(lat);
+    bus.lng = parseFloat(lng);
+    bus.speedKmh = parseFloat(speed);
+    bus.heading = parseFloat(heading) || 0.0;
+    saveDB(db);
+
+    io.emit('telemetry_update', bus);
   }
 
-  const busLat = parseFloat(lat);
-  const busLng = parseFloat(lng);
-  const busSpeed = parseFloat(speed) || 0.0;
-  const busHeading = parseFloat(heading) || 0.0;
+  res.status(200).json({ status: "ACK", busId });
+});
 
-  const distanceKm = calculateDistanceKm(busLat, busLng, 9.0108, 38.7444);
-  const etaMinutes = computeETA(distanceKm, busSpeed);
+// Route Delay Broadcast
+app.post('/api/v1/dispatch/route-delay', (req, res) => {
+  const { line, delayMinutes, cause } = req.body;
+  const addedMinutes = parseInt(delayMinutes) || 10;
 
-  let status = "On Time";
-  if (busSpeed < 5.0) status = "Heavy Congestion / Stopped";
-  else if (busSpeed < 18.0) status = "Moderate Traffic";
+  let fleetList = Array.isArray(db.fleet) ? db.fleet : Object.values(db.fleet);
+  fleetList.forEach(b => {
+    if (b.line && b.line.includes(line.split(' ')[0])) {
+      b.etaMinutes += addedMinutes;
+      b.category = "Delayed";
+    }
+  });
 
-  const newLog = {
-    id: db.telemetry_logs.length + 1,
-    busId,
-    lat: busLat,
-    lng: busLng,
-    speed: busSpeed,
-    heading: busHeading,
-    distanceKm,
-    etaMinutes,
-    status,
-    recordedAt: new Date().toISOString()
-  };
-
-  // Permanently save to database
-  db.telemetry_logs.push(newLog);
   saveDB(db);
 
-  const payload = {
-    busId,
-    currentLocation: { lat: busLat, lng: busLng },
-    speedKmh: busSpeed,
-    heading: busHeading,
-    distanceKm,
-    etaMinutes,
-    status,
-    nextStop: "Stadium Station (Gate 3)",
-    recordedAt: newLog.recordedAt,
-    logId: newLog.id
+  io.emit('route_delay_broadcast', {
+    line: line || "Line 4 Anbessa Express",
+    delayMinutes: addedMinutes,
+    cause: cause || "Heavy Traffic Congestion"
+  });
+  io.emit('fleet_full_state', fleetList);
+
+  res.json({ status: "BROADCAST_SENT" });
+});
+
+// Clear Delays
+app.post('/api/v1/dispatch/clear-delay', (req, res) => {
+  let fleetList = Array.isArray(db.fleet) ? db.fleet : Object.values(db.fleet);
+  fleetList.forEach(b => {
+    if (b.speedKmh > 10.0) b.category = "On Time";
+  });
+  saveDB(db);
+
+  io.emit('route_delay_cleared', {});
+  io.emit('fleet_full_state', fleetList);
+  res.json({ status: "DELAYS_CLEARED" });
+});
+
+// Fare Payment
+app.post('/api/v1/fare/pay', (req, res) => {
+  const { amount, busId, commuterLocation } = req.body;
+  const fare = parseFloat(amount) || 5.00;
+  liveStats.totalFaresCollectedETB += fare;
+
+  const tx = {
+    txId: "TX-" + Date.now().toString().slice(-5),
+    passenger: "Commuter " + Math.floor(100 + Math.random() * 900),
+    provider: "Telebirr",
+    account: "09" + Math.floor(10 + Math.random() * 89) + "••••" + Math.floor(10 + Math.random() * 89),
+    amount: `${fare.toFixed(2)} ETB`,
+    busId: busId || "ANB-1042",
+    station: commuterLocation || "Megenagna Station",
+    time: new Date().toLocaleTimeString()
   };
 
-  io.emit('telemetry_update', payload);
+  if (!Array.isArray(db.transactions)) db.transactions = [];
+  db.transactions.unshift(tx);
+  if (db.transactions.length > 50) db.transactions.pop();
+  saveDB(db);
 
-  console.log(`[STORED TO DISK] Ping #${newLog.id} for ${busId} -> ETA: ${etaMinutes} mins | Saved to database.json`);
-
-  res.status(200).json({ status: "STORED", recordId: newLog.id, eta: etaMinutes });
+  io.emit('live_ticket_sale', tx);
+  io.emit('stats_update', liveStats);
+  res.json({ status: "SUCCESS", tx });
 });
 
-// FETCH (READ): Query all bus stops stored in the database
-app.get('/api/v1/corridor/stops', (req, res) => {
-  res.json(db.bus_stops);
-});
-
-// FETCH (READ): Query latest coordinates for active buses
 app.get('/api/v1/buses/live', (req, res) => {
-  const logs = db.telemetry_logs;
-  if (logs.length === 0) {
-    return res.json([]);
-  }
-
-  const latest = logs[logs.length - 1];
-  res.json([{
-    busId: latest.busId,
-    company: "Anbessa City Bus",
-    line: "Line 4 Anbessa Express",
-    route: "Megenagna ➔ Mexico Square",
-    currentLocation: { lat: latest.lat, lng: latest.lng },
-    speedKmh: latest.speed,
-    heading: latest.heading,
-    distanceKm: latest.distanceKm,
-    etaMinutes: latest.etaMinutes,
-    status: latest.status,
-    nextStop: "Stadium Station",
-    lastPing: latest.recordedAt
-  }]);
+  const fleetList = Array.isArray(db.fleet) ? db.fleet : Object.values(db.fleet);
+  res.json(fleetList);
 });
 
-// FETCH (READ): Query historical trip logs for analytics
-app.get('/api/v1/history/:busId', (req, res) => {
-  const busId = req.params.busId;
-  const filtered = db.telemetry_logs.filter(l => l.busId === busId).slice(-50);
-  res.json({ busId, totalLogs: filtered.length, history: filtered });
-});
+app.get('/api/v1/transactions', (req, res) => res.json(db.transactions || []));
+
+const dashboardPath = path.resolve(__dirname, 'dashboard.html');
+app.get('/', (req, res) => res.sendFile(dashboardPath));
+app.get('/dashboard', (req, res) => res.sendFile(dashboardPath));
 
 io.on('connection', (socket) => {
-  console.log(`[CLIENT CONNECTED] ID: ${socket.id}`);
+  const fleetList = Array.isArray(db.fleet) ? db.fleet : Object.values(db.fleet);
+  socket.emit('fleet_full_state', fleetList);
+  socket.emit('transactions_state', db.transactions || []);
+  socket.emit('stats_update', liveStats);
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = 5000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
-  console.log(` Addis Transit Persistent Database & Ingestion Hub   `);
-  console.log(` Port: ${PORT} | Database: database.json (Active)       `);
+  console.log(` Addis Transit Dispatcher Hub (Bug Fixed & Stable)    `);
+  console.log(` Dashboard: http://localhost:5000/dashboard           `);
   console.log(`=======================================================`);
 });

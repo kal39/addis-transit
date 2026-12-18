@@ -15,21 +15,31 @@ class TransitState extends ChangeNotifier {
 
   double walletBalance = 184.50;
 
-  bool deductFare(double fare) {
+  Future<bool> deductFare(double fare) async {
     if (walletBalance >= fare) {
       walletBalance -= fare;
       notifyListeners();
+
+      try {
+        await http.post(
+          Uri.parse("$serverUrl/api/v1/fare/pay"),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'amount': fare,
+            'busId': 'ANB-1042',
+            'commuterLocation': userAddressName.split('(')[0],
+          }),
+        );
+      } catch (_) {}
       return true;
     }
     return false;
   }
 
-  // REAL USER GPS LOCATION
   LatLng? userCurrentLocation;
-  String userAddressName = "Megenagna Terminal (Default)";
+  String userAddressName = "Megenagna Terminal (መገናኛ)";
   bool isGpsLocating = false;
 
-  // Real-Time Bus Telemetry (From Hardware / Simulator)
   LatLng busLocation = const LatLng(9.0190, 38.7950);
   int etaMinutes = 4;
   double distanceKm = 1.8;
@@ -37,6 +47,16 @@ class TransitState extends ChangeNotifier {
   String status = "On Time";
   String nextStop = "Stadium Station";
   String connectionStatus = "Live GPS Stream";
+
+  // ACTIVE CORRIDOR DELAY BROADCAST STATE
+  String? activeDelayNotice;
+  int delayMinutesAdded = 0;
+
+  void clearDelayNotice() {
+    activeDelayNotice = null;
+    delayMinutesAdded = 0;
+    notifyListeners();
+  }
 
   IO.Socket? _socket;
   final String serverUrl = "http://localhost:5000";
@@ -71,29 +91,11 @@ class TransitState extends ChangeNotifier {
         }
       }
 
-      if (permission == LocationPermission.deniedForever) {
-        userAddressName = "Megenagna Terminal (መገናኛ)";
-        isGpsLocating = false;
-        notifyListeners();
-        return;
-      }
-
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-
+      Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
       userCurrentLocation = LatLng(position.latitude, position.longitude);
-      userAddressName = "My Current Location (${position.latitude.toStringAsFixed(3)}, ${position.longitude.toStringAsFixed(3)})";
+      userAddressName = "My Location (${position.latitude.toStringAsFixed(3)}, ${position.longitude.toStringAsFixed(3)})";
       isGpsLocating = false;
       notifyListeners();
-
-      Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 10),
-      ).listen((Position updatedPos) {
-        userCurrentLocation = LatLng(updatedPos.latitude, updatedPos.longitude);
-        notifyListeners();
-      });
-
     } catch (e) {
       userAddressName = "Megenagna Terminal (መገናኛ)";
       isGpsLocating = false;
@@ -126,6 +128,23 @@ class TransitState extends ChangeNotifier {
       _updateFromData(data);
     });
 
+    // LISTEN FOR LIVE CORRIDOR DELAYS FROM DISPATCHER!
+    _socket?.on('route_delay_broadcast', (data) {
+      final line = data['line'];
+      final mins = data['delayMinutes'];
+      final cause = data['cause'];
+      delayMinutesAdded = mins;
+      activeDelayNotice = "⚠️ $line DELAY: +$mins MINS\n$cause";
+      status = "Traffic Delayed (+${mins}m)";
+      notifyListeners();
+    });
+
+    _socket?.on('route_delay_cleared', (_) {
+      clearDelayNotice();
+      status = "On Time";
+      notifyListeners();
+    });
+
     _socket?.onConnect((_) {
       connectionStatus = "WebSocket Active (0ms)";
       notifyListeners();
@@ -142,10 +161,11 @@ class TransitState extends ChangeNotifier {
       (data['currentLocation']['lat'] as num).toDouble(),
       (data['currentLocation']['lng'] as num).toDouble(),
     );
-    etaMinutes = (data['etaMinutes'] as num).toInt();
+    // Include any active delay minutes into the arrival countdown
+    etaMinutes = (data['etaMinutes'] as num).toInt() + delayMinutesAdded;
     distanceKm = (data['distanceKm'] as num).toDouble();
     speedKmh = (data['speedKmh'] as num).toDouble();
-    status = data['status'] ?? "On Time";
+    status = activeDelayNotice != null ? "Traffic Delayed (+${delayMinutesAdded}m)" : (data['status'] ?? "On Time");
     nextStop = data['nextStop'] ?? "Stadium Station";
     notifyListeners();
   }

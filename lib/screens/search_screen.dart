@@ -61,16 +61,41 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. SIMPLE UNIFIED ROUTE STRIP
+            // DYNAMIC DISPATCH DELAY ALERT BANNER (POPS UP LIVE!)
+            if (state.activeDelayNotice != null)
+              Container(
+                margin: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFD97706), width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFB45309), size: 28),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        state.activeDelayNotice!,
+                        style: const TextStyle(color: Color(0xFF92400E), fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, size: 16, color: Color(0xFFB45309)),
+                      onPressed: () => state.clearDelayNotice(),
+                    ),
+                  ],
+                ),
+              ),
+
+            // ROUTE STRIP
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
               color: const Color(0xFF0F223A),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
                 child: Row(
                   children: [
                     const Icon(Icons.alt_route, color: Color(0xFF0284C7), size: 26),
@@ -83,11 +108,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             children: [
                               Text(isAm ? "መነሻ፡ " : "FROM: ", style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey)),
                               Expanded(
-                                child: Text(
-                                  state.userAddressName.split('(')[0],
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
-                                ),
+                                child: Text(state.userAddressName.split('(')[0], overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F223A))),
                               ),
                             ],
                           ),
@@ -96,11 +117,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             children: [
                               Text(isAm ? "መዳረሻ፡ " : "TO: ", style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.teal)),
                               Expanded(
-                                child: Text(
-                                  selectedDestination.split('(')[0],
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF0284C7)),
-                                ),
+                                child: Text(selectedDestination.split('(')[0], overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF0284C7))),
                               ),
                             ],
                           ),
@@ -116,7 +133,7 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
 
-            // 2. ONE-TAP DESTINATION CHIPS
+            // POPULAR DESTINATIONS
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
@@ -136,23 +153,17 @@ class _SearchScreenState extends State<SearchScreen> {
                       label: Text("${dest['icon']} ${dest['short']}"),
                       selected: isSelected,
                       selectedColor: const Color(0xFF0F223A),
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : const Color(0xFF0F223A),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
+                      labelStyle: TextStyle(color: isSelected ? Colors.white : const Color(0xFF0F223A), fontWeight: FontWeight.bold, fontSize: 12),
                       backgroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      onSelected: (val) {
-                        setState(() => selectedDestination = dest["name"]!);
-                      },
+                      onSelected: (_) => setState(() => selectedDestination = dest["name"]!),
                     ),
                   );
                 }).toList(),
               ),
             ),
 
-            // 3. VEHICLE TYPE FILTER (All / Anbessa / Sheger / LRT)
+            // FILTER TABS
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
               child: Row(
@@ -165,22 +176,18 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
 
-            // 4. CLEAN RANKED BUS RESULTS
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    isAm ? "ቀጣይ የሚመጡ አውቶቡሶች (በአነስተኛ ደቂቃ)" : "Incoming Buses (Sorted by Quickest)",
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black87),
-                  ),
+                  Text(isAm ? "ቀጣይ የሚመጡ አውቶቡሶች" : "Incoming Buses (Sorted by Quickest)", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black87)),
                   const Text("● Live GPS", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.green)),
                 ],
               ),
             ),
 
-            // CARD 1: FASTEST (LINE 4 ANBESSA)
+            // DYNAMICALLY COMPUTED ETA CARDS
             if (activeFilter == "All" || activeFilter == "Anbessa")
               _buildCleanBusCard(
                 isFastest: true,
@@ -190,13 +197,12 @@ class _SearchScreenState extends State<SearchScreen> {
                 busId: "ANB-1042",
                 eta: "${state.etaMinutes} MINS",
                 fare: "5.00 ETB",
-                info: "Gate 2 • ${state.speedKmh.toStringAsFixed(1)} km/h • 62% Crowd",
+                info: state.activeDelayNotice != null ? "⚠️ Delayed (+${state.delayMinutesAdded}m) • Gate 2" : "Gate 2 • ${state.speedKmh.toStringAsFixed(1)} km/h • 62% Crowd",
                 destination: selectedDestination.split('(')[0],
                 onTap: widget.onSelectBus,
                 isAm: isAm,
               ),
 
-            // CARD 2: LINE 12 SHEGER
             if (activeFilter == "All" || activeFilter == "Sheger")
               _buildCleanBusCard(
                 isFastest: false,
@@ -207,22 +213,6 @@ class _SearchScreenState extends State<SearchScreen> {
                 eta: "${state.etaMinutes + 5} MINS",
                 fare: "7.50 ETB",
                 info: "Express Lane • 28.0 km/h • Low Crowd",
-                destination: selectedDestination.split('(')[0],
-                onTap: widget.onSelectBus,
-                isAm: isAm,
-              ),
-
-            // CARD 3: LRT EAST-WEST
-            if (activeFilter == "All" || activeFilter == "LRT")
-              _buildCleanBusCard(
-                isFastest: false,
-                badge: "LRT Light Rail",
-                badgeColor: Colors.white,
-                badgeBg: const Color(0xFF0F223A),
-                busId: "LRT-EastWest",
-                eta: "${state.etaMinutes + 9} MINS",
-                fare: "10.00 ETB",
-                info: "Platform 1 • 35 km/h • High Capacity",
                 destination: selectedDestination.split('(')[0],
                 onTap: widget.onSelectBus,
                 isAm: isAm,
@@ -247,14 +237,7 @@ class _SearchScreenState extends State<SearchScreen> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: isSelected ? const Color(0xFF0284C7) : Colors.grey.shade300),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? Colors.white : Colors.black87,
-          ),
-        ),
+        child: Text(label, style: TextStyle(fontSize: 11, fontWeight: isSelected ? FontWeight.bold : FontWeight.w500, color: isSelected ? Colors.white : Colors.black87)),
       ),
     );
   }
@@ -307,10 +290,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ],
                     ],
                   ),
-                  Text(
-                    eta,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0284C7)),
-                  ),
+                  Text(eta, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0284C7))),
                 ],
               ),
               const SizedBox(height: 8),
@@ -332,10 +312,7 @@ class _SearchScreenState extends State<SearchScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    isAm ? "በቀጥታ በካርታው ለመከታተል ይጫኑ" : "TAP TO TRACK ON LIVE MAP",
-                    style: const TextStyle(fontSize: 10, color: Color(0xFF0284C7), fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                  ),
+                  Text(isAm ? "በቀጥታ በካርታው ለመከታተል ይጫኑ" : "TAP TO TRACK ON LIVE MAP", style: const TextStyle(fontSize: 10, color: Color(0xFF0284C7), fontWeight: FontWeight.bold, letterSpacing: 0.5)),
                   const Icon(Icons.arrow_forward_ios, size: 11, color: Color(0xFF0284C7)),
                 ],
               ),
