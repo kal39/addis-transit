@@ -1,68 +1,66 @@
 ﻿const http = require('http');
 
-// Line 4 Corridor Waypoints (Megenagna to Mexico)
-const waypoints = [
-  { lat: 9.0197, lng: 38.7989, name: "Megenagna" },
-  { lat: 9.0180, lng: 38.7915, name: "Signal" },
+// Route 1: Line 4 Express Waypoints (via Haya Hulet & Bambis)
+const line4Waypoints = [
+  { lat: 9.0197, lng: 38.7989, name: "Megenagna Terminal" },
+  { lat: 9.0175, lng: 38.7905, name: "Signal" },
   { lat: 9.0155, lng: 38.7820, name: "Haya Hulet" },
-  { lat: 9.0142, lng: 38.7760, name: "Kazanchis" },
   { lat: 9.0130, lng: 38.7710, name: "Bambis" },
-  { lat: 9.0115, lng: 38.7630, name: "Estifanos" },
   { lat: 9.0105, lng: 38.7578, name: "Stadium" },
   { lat: 9.0108, lng: 38.7444, name: "Mexico Square Terminal" }
 ];
 
-// 3 Staggered Vehicles Running Concurrently
-const fleetSimulators = [
-  { busId: "ANB-1042", currentIndex: 5, baseSpeed: 24.0 }, // Near Stadium (Leader)
-  { busId: "SHG-502",  currentIndex: 2, baseSpeed: 28.0 }, // Near Haya Hulet
-  { busId: "ANB-1088", currentIndex: 0, baseSpeed: 21.0 }  // At Megenagna
+// Route 2: Line 4B Local Waypoints (via Urael & Kazanchis)
+const line4BWaypoints = [
+  { lat: 9.0197, lng: 38.7989, name: "Megenagna Terminal" },
+  { lat: 9.0180, lng: 38.7860, name: "Hayahulet Bypass" },
+  { lat: 9.0160, lng: 38.7780, name: "Urael Church" },
+  { lat: 9.0142, lng: 38.7700, name: "Kazanchis" },
+  { lat: 9.0115, lng: 38.7610, name: "Estifanos" },
+  { lat: 9.0108, lng: 38.7444, name: "Mexico Square Terminal" }
 ];
 
-console.log("==========================================================");
-console.log(" Addis Transit Multi-Vehicle Fleet Simulator Online      ");
-console.log(" Simulating 3 Active Vehicles along Line 4 Corridor...  ");
-console.log("==========================================================");
+let bus1Index = 3; // ANB-1042 starts near Bambis (Express)
+let bus2Index = 1; // ANB-1088 starts near Urael (Local)
+
+console.log("==============================================================");
+console.log(" Anbessa Corridor Simulator: Megenagna ➔ Mexico Square        ");
+console.log(" Simulating Line 4 (ANB-1042) and Line 4B (ANB-1088) live... ");
+console.log("==============================================================");
 
 setInterval(() => {
-  fleetSimulators.forEach(bus => {
-    const point = waypoints[bus.currentIndex];
-    
-    // Add realistic speed jitter (± 3 km/h)
-    const currentSpeed = parseFloat((bus.baseSpeed + (Math.random() * 6 - 3)).toFixed(1));
+  // 1. Dispatch Line 4 (ANB-1042)
+  const p1 = line4Waypoints[bus1Index];
+  sendTelemetry("ANB-1042", p1.lat, p1.lng, 24.5);
+  bus1Index = (bus1Index + 1) % line4Waypoints.length;
 
-    const payload = JSON.stringify({
-      busId: bus.busId,
-      lat: point.lat,
-      lng: point.lng,
-      speed: currentSpeed,
-      heading: 240.0,
-      sentAt: Date.now() // Used by server to compute real network latency in ms!
-    });
+  // 2. Dispatch Line 4B (ANB-1088)
+  const p2 = line4BWaypoints[bus2Index];
+  sendTelemetry("ANB-1088", p2.lat, p2.lng, 19.0);
+  bus2Index = (bus2Index + 1) % line4BWaypoints.length;
 
-    const req = http.request({
-      hostname: 'localhost',
-      port: 5000,
-      path: '/api/v1/telemetry',
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': payload.length
-      }
-    }, (res) => {
-      // Keep terminal concise
-    });
+  console.log(`[DISPATCH] Line 4 at ${p1.name} | Line 4B at ${p2.name}`);
+}, 3000);
 
-    req.on('error', () => {
-      console.error("[SIMULATOR ERROR] Cannot connect to server.js on Port 5000");
-    });
-
-    req.write(payload);
-    req.end();
-
-    // Advance vehicle to next stop along corridor
-    bus.currentIndex = (bus.currentIndex + 1) % waypoints.length;
+function sendTelemetry(busId, lat, lng, speed) {
+  const payload = JSON.stringify({
+    busId: busId,
+    lat: lat,
+    lng: lng,
+    speed: parseFloat((speed + (Math.random() * 4 - 2)).toFixed(1)),
+    heading: 240.0,
+    sentAt: Date.now()
   });
 
-  console.log(`[DISPATCH CYCLE] Transmitted GPS pings for 3 buses (ANB-1042, SHG-502, ANB-1088)`);
-}, 3000);
+  const req = http.request({
+    hostname: 'localhost',
+    port: 5000,
+    path: '/api/v1/telemetry',
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Content-Length': payload.length }
+  });
+
+  req.on('error', () => {});
+  req.write(payload);
+  req.end();
+}

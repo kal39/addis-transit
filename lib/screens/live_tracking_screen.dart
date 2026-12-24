@@ -13,9 +13,8 @@ class LiveTrackingScreen extends StatefulWidget {
 
 class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   final MapController _mapController = MapController();
-  bool _showTrafficLayer = false;
 
-  final List<LatLng> _corridorPoints = const [
+  final List<LatLng> _line4Points = const [
     LatLng(9.0197, 38.7989), // Megenagna Terminal
     LatLng(9.0175, 38.7905),
     LatLng(9.0155, 38.7820), // Haya Hulet
@@ -24,10 +23,20 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     LatLng(9.0108, 38.7444), // Mexico Square Terminal
   ];
 
+  final List<LatLng> _line4BPoints = const [
+    LatLng(9.0197, 38.7989), // Megenagna Terminal
+    LatLng(9.0180, 38.7860),
+    LatLng(9.0160, 38.7780), // Urael
+    LatLng(9.0142, 38.7700), // Kazanchis
+    LatLng(9.0115, 38.7610), // Estifanos
+    LatLng(9.0108, 38.7444), // Mexico Square Terminal
+  ];
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TransitState>();
     final isAm = state.isAmharic;
+    final isBus1Selected = state.selectedBusId == 'ANB-1042';
 
     return Scaffold(
       body: Stack(
@@ -35,8 +44,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: state.busLocation,
-              initialZoom: 14.0,
+              initialCenter: isBus1Selected ? state.bus1Location : state.bus2Location,
+              initialZoom: 13.8,
               maxZoom: 18.0,
               minZoom: 11.0,
             ),
@@ -46,55 +55,46 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 userAgentPackageName: 'et.edu.aau.addistransit',
               ),
 
+              // Renders Line 4 (Blue) and Line 4B (Gold) without const error
               PolylineLayer(
                 polylines: [
-                  Polyline(
-                    points: _corridorPoints,
-                    strokeWidth: 5.5,
-                    color: _showTrafficLayer ? Colors.orangeAccent : const Color(0xFF0284C7),
-                  ),
+                  Polyline(points: _line4Points, strokeWidth: 5.5, color: const Color(0xFF0284C7)),
+                  Polyline(points: _line4BPoints, strokeWidth: 4.5, color: const Color(0xFFD97706), pattern: StrokePattern.dashed(segments: const [8, 6])),
                 ],
               ),
 
               MarkerLayer(
                 markers: [
-                  _buildStopMarker(const LatLng(9.0197, 38.7989), isAm ? "1. መገናኛ" : "1. Megenagna", isOrigin: true),
-                  _buildStopMarker(const LatLng(9.0155, 38.7820), isAm ? "2. 22 ማዞሪያ" : "2. Haya Hulet"),
-                  _buildStopMarker(const LatLng(9.0105, 38.7578), isAm ? "3. ስታዲየም" : "3. Stadium"),
-                  _buildStopMarker(const LatLng(9.0108, 38.7444), isAm ? "🏁 ሜክሲኮ ተርሚናል" : "🏁 Mexico Sq.", isTerminal: true),
+                  _buildStopMarker(const LatLng(9.0197, 38.7989), "Megenagna", isOrigin: true),
+                  _buildStopMarker(const LatLng(9.0155, 38.7820), "Haya Hulet"),
+                  _buildStopMarker(const LatLng(9.0160, 38.7780), "Urael"),
+                  _buildStopMarker(const LatLng(9.0105, 38.7578), "Stadium"),
+                  _buildStopMarker(const LatLng(9.0108, 38.7444), "Mexico Sq.", isTerminal: true),
 
-                  // LIVE BUS PIN
                   Marker(
-                    point: state.busLocation,
-                    width: 140,
+                    point: state.bus1Location,
+                    width: 130,
                     height: 50,
-                    child: _buildBusPin(),
+                    child: _buildBusPin("ANB-1042 (Line 4)", const Color(0xFF0284C7)),
                   ),
 
-                  // USER'S REAL LIVE GPS MARKER (BLUE DOT)
+                  Marker(
+                    point: state.bus2Location,
+                    width: 130,
+                    height: 50,
+                    child: _buildBusPin("ANB-1088 (Line 4B)", const Color(0xFFD97706)),
+                  ),
+
                   if (state.userCurrentLocation != null)
                     Marker(
                       point: state.userCurrentLocation!,
-                      width: 70,
-                      height: 55,
+                      width: 60,
+                      height: 50,
                       child: Column(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                            decoration: BoxDecoration(color: Colors.blueAccent, borderRadius: BorderRadius.circular(4)),
-                            child: Text(isAm ? "እርስዎ" : "You", style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold)),
-                          ),
+                          Container(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1), decoration: BoxDecoration(color: Colors.blueAccent, borderRadius: BorderRadius.circular(4)), child: Text(isAm ? "እርስዎ" : "You", style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold))),
                           const SizedBox(height: 2),
-                          Container(
-                            width: 14,
-                            height: 14,
-                            decoration: BoxDecoration(
-                              color: Colors.blueAccent,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                              boxShadow: const [BoxShadow(color: Colors.blue, blurRadius: 10)],
-                            ),
-                          ),
+                          Container(width: 14, height: 14, decoration: BoxDecoration(color: Colors.blueAccent, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2), boxShadow: const [BoxShadow(color: Colors.blue, blurRadius: 8)])),
                         ],
                       ),
                     ),
@@ -117,46 +117,17 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        isAm ? "መስመር 4፡ የቀጥታ ሳተላይት ራዳር" : "Line 4 Live Radar",
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
-                      Text(
-                        isAm ? "መገናኛ ➔ ሜክሲኮ የትራንስፖርት ኮሪደር" : "Addis Smart Corridor • Real-Time Stream",
-                        style: const TextStyle(color: Colors.white60, fontSize: 10),
-                      ),
+                      Text(isAm ? "አንበሳ ኮሪደር ካርታ" : "Anbessa Corridor Radar", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(isAm ? "መገናኛ ➔ ሜክሲኮ (መስመር 4 እና 4B)" : "Megenagna ➔ Mexico (Line 4 & 4B)", style: const TextStyle(color: Colors.white60, fontSize: 10)),
                     ],
                   ),
-                  Row(
-                    children: [
-                      InkWell(
-                        onTap: () => state.toggleLanguage(),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.cyanAccent.withOpacity(0.5)),
-                          ),
-                          child: Text(
-                            isAm ? "EN" : "አማ",
-                            style: const TextStyle(color: Colors.cyanAccent, fontWeight: FontWeight.bold, fontSize: 12),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(color: const Color(0xFF072C2C), borderRadius: BorderRadius.circular(14)),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.circle, color: Color(0xFF10B981), size: 6),
-                            const SizedBox(width: 4),
-                            Text(state.connectionStatus, style: const TextStyle(color: Color(0xFF34D399), fontSize: 9, fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                      ),
-                    ],
+                  InkWell(
+                    onTap: () => state.toggleLanguage(),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(12)),
+                      child: Text(isAm ? "EN" : "አማ", style: const TextStyle(color: Colors.cyanAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                    ),
                   ),
                 ],
               ),
@@ -166,22 +137,20 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           // MAP CONTROLS
           Positioned(
             right: 16,
-            top: 120,
+            top: 110,
             child: Column(
               children: [
-                _buildMapControlBtn(
-                  Icons.traffic,
-                  _showTrafficLayer ? Colors.orange : const Color(0xFF0F223A),
-                  () {
-                    setState(() => _showTrafficLayer = !_showTrafficLayer);
-                  },
-                ),
-                const SizedBox(height: 8),
-                _buildMapControlBtn(Icons.directions_bus, const Color(0xFF0F223A), () {
-                  _mapController.move(state.busLocation, 15.0);
+                _buildMapBtn(Icons.directions_bus, const Color(0xFF0284C7), () {
+                  state.selectBus("ANB-1042");
+                  _mapController.move(state.bus1Location, 15.0);
                 }),
                 const SizedBox(height: 8),
-                _buildMapControlBtn(Icons.my_location, Colors.blueAccent, () {
+                _buildMapBtn(Icons.directions_bus_outlined, const Color(0xFFD97706), () {
+                  state.selectBus("ANB-1088");
+                  _mapController.move(state.bus2Location, 15.0);
+                }),
+                const SizedBox(height: 8),
+                _buildMapBtn(Icons.my_location, Colors.blueAccent, () {
                   if (state.userCurrentLocation != null) {
                     _mapController.move(state.userCurrentLocation!, 15.0);
                   } else {
@@ -189,13 +158,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   }
                 }),
                 const SizedBox(height: 8),
-                _buildMapControlBtn(Icons.add, const Color(0xFF0F223A), () {
-                  _mapController.move(_mapController.camera.center, _mapController.camera.zoom + 1);
-                }),
+                _buildMapBtn(Icons.add, const Color(0xFF0F223A), () => _mapController.move(_mapController.camera.center, _mapController.camera.zoom + 1)),
                 const SizedBox(height: 4),
-                _buildMapControlBtn(Icons.remove, const Color(0xFF0F223A), () {
-                  _mapController.move(_mapController.camera.center, _mapController.camera.zoom - 1);
-                }),
+                _buildMapBtn(Icons.remove, const Color(0xFF0F223A), () => _mapController.move(_mapController.camera.center, _mapController.camera.zoom - 1)),
               ],
             ),
           ),
@@ -217,6 +182,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 children: [
                   Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
                   const SizedBox(height: 12),
+
                   Row(
                     children: [
                       Container(
@@ -230,86 +196,60 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isAm ? "አንበሳ አውቶቡስ #1042" : "Anbessa City Bus #1042",
+                              isBus1Selected ? "Anbessa Line 4 (ANB-1042)" : "Anbessa Line 4B (ANB-1088)",
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF0F223A)),
                             ),
-                            Text(
-                              isAm ? "የቲኬት ዋጋ፡ 5.00 ብር • ቴሌብር" : "Standard Fare: 5.00 ETB • Telebirr Ready",
-                              style: const TextStyle(color: Colors.grey, fontSize: 11),
-                            ),
+                            Text(isBus1Selected ? "Express via Haya Hulet" : "Local via Kazanchis", style: const TextStyle(color: Colors.grey, fontSize: 11)),
                           ],
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(color: const Color(0xFFCCFBF1), borderRadius: BorderRadius.circular(12)),
-                        child: Text(state.status, style: const TextStyle(color: Color(0xFF0F766E), fontSize: 11, fontWeight: FontWeight.bold)),
+                        child: Text(
+                          isBus1Selected ? state.bus1Status : state.bus2Status,
+                          style: const TextStyle(color: Color(0xFF0F766E), fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 14),
+
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
+                    decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.grey.shade200)),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildMetricCol("${state.etaMinutes} MINS", isAm ? "የመድረሻ ጊዜ" : "ARRIVING IN", const Color(0xFF0284C7)),
+                        _buildMetricCol(
+                          "${isBus1Selected ? state.bus1Eta : state.bus2Eta} MINS",
+                          isAm ? "የመድረሻ ጊዜ" : "ARRIVING IN",
+                          isBus1Selected ? const Color(0xFF0284C7) : const Color(0xFFD97706),
+                        ),
                         Container(width: 1, height: 32, color: Colors.grey.shade300),
-                        _buildMetricCol("${state.distanceKm} KM", isAm ? "ርቀት" : "DISTANCE", const Color(0xFF0F223A)),
+                        _buildMetricCol(isBus1Selected ? "1.8 KM" : "2.4 KM", isAm ? "ርቀት" : "DISTANCE", const Color(0xFF0F223A)),
                         Container(width: 1, height: 32, color: Colors.grey.shade300),
-                        _buildMetricCol("${state.speedKmh.toStringAsFixed(1)} km/h", isAm ? "ፍጥነት" : "SPEED", const Color(0xFF0F223A)),
+                        _buildMetricCol("${(isBus1Selected ? state.bus1Speed : state.bus2Speed).toStringAsFixed(1)} km/h", isAm ? "ፍጥነት" : "SPEED", const Color(0xFF0F223A)),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Icon(Icons.near_me, color: Color(0xFF0284C7), size: 16),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          "${isAm ? 'ቀጣይ ፌርማታ' : 'Approaching'}: ${state.nextStop}",
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F223A)),
-                        ),
-                      ),
-                    ],
-                  ),
                   const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: 46,
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0F223A),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                            onPressed: () => _showStopsTimeline(context, isAm),
-                            icon: const Icon(Icons.route, color: Color(0xFF38BDF8), size: 18),
-                            label: Text(isAm ? "የፌርማታዎች ዝርዝር" : "Track Next Stops", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-                          ),
-                        ),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0284C7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
-                      const SizedBox(width: 10),
-                      SizedBox(
-                        height: 46,
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0284C7),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          onPressed: () => _executePayment(context, state, isAm),
-                          icon: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 18),
-                          label: Text(isAm ? "ክፈል (5 ብር)" : "Pay (5 ETB)", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-                        ),
+                      onPressed: () => _executePayment(context, state, isAm),
+                      icon: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 20),
+                      label: Text(
+                        isAm ? "በቴሌብር ይክፈሉ (5.00 ብር)" : "Pay with Telebirr (5.00 ETB)",
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),
@@ -320,50 +260,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  void _showStopsTimeline(BuildContext context, bool isAm) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(isAm ? "የመስመር 4 ፌርማታዎች ዝርዝር" : "Line 4 Corridor Stations", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const Divider(),
-            _buildTimelineItem("Megenagna Terminal", isAm ? "ተጠናቋል" : "Departed", true),
-            _buildTimelineItem("Haya Hulet Station", isAm ? "ተጠናቋል" : "Departed", true),
-            _buildTimelineItem("Bambis / Urael Station", isAm ? "አሁን እዚህ ደርሷል" : "Approaching Now", false, isCurrent: true),
-            _buildTimelineItem("Stadium Station Gate 3", isAm ? "ቀጣይ ፌርማታ" : "Next Stop", false),
-            _buildTimelineItem("Mexico Square Terminal", isAm ? "መዳረሻ" : "Final Destination", false),
-          ],
-        ),
-      ),
-    );
-  }
+  void _executePayment(BuildContext context, TransitState state, bool isAm) async {
+    final success = await state.deductFare(5.00);
+    if (!mounted) return;
 
-  Widget _buildTimelineItem(String stopName, String sub, bool passed, {bool isCurrent = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Icon(
-            passed ? Icons.check_circle : (isCurrent ? Icons.directions_bus : Icons.radio_button_unchecked),
-            size: 18,
-            color: passed ? Colors.green : (isCurrent ? Colors.orange : Colors.grey),
-          ),
-          const SizedBox(width: 10),
-          Text(stopName, style: TextStyle(fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal, color: isCurrent ? Colors.blue.shade900 : Colors.black87)),
-          const Spacer(),
-          Text(sub, style: TextStyle(fontSize: 10, color: isCurrent ? Colors.orange : Colors.grey)),
-        ],
-      ),
-    );
-  }
-
-  void _executePayment(BuildContext context, TransitState state, bool isAm) {
-    final success = state.deductFare(5.00);
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -375,8 +275,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             const SizedBox(height: 10),
             Text(
               success
-                  ? "${isAm ? '5.00 ብር ከዋሌትዎ ተቀንሷል። ቀሪ ሂሳብ' : '5.00 ETB deducted. Remaining Balance'}: ${state.walletBalance.toStringAsFixed(2)} ETB"
-                  : (isAm ? "እባክዎ በቴሌብር ሂሳብዎን ይሙሉ" : "Please top up your wallet via Telebirr."),
+                  ? "${isAm ? '5.00 ብር ተቀንሷል። ቀሪ ሂሳብ' : '5.00 ETB deducted. Remaining Balance'}: ${state.walletBalance.toStringAsFixed(2)} ETB"
+                  : (isAm ? "እባክዎ ሂሳብዎን ይሙሉ" : "Please top up your Telebirr wallet."),
               textAlign: TextAlign.center,
             ),
           ],
@@ -388,7 +288,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  Widget _buildMapControlBtn(IconData icon, Color color, VoidCallback onTap) {
+  Widget _buildMapBtn(IconData icon, Color color, VoidCallback onTap) {
     return Container(
       width: 38,
       height: 38,
@@ -416,21 +316,18 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  Widget _buildBusPin() {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(6),
-          decoration: const BoxDecoration(color: Color(0xFFD97706), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black38, blurRadius: 6)]),
-          child: const Icon(Icons.directions_bus, color: Colors.white, size: 14),
-        ),
-        const SizedBox(width: 4),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-          decoration: BoxDecoration(color: const Color(0xFF0F223A), borderRadius: BorderRadius.circular(6)),
-          child: const Text("ANB-1042", style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
-        ),
-      ],
+  Widget _buildBusPin(String title, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6), border: Border.all(color: Colors.white, width: 1.5), boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.directions_bus, color: Colors.white, size: 12),
+          const SizedBox(width: 4),
+          Text(title, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold)),
+        ],
+      ),
     );
   }
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Addis Ababa Transit Authority • Operations Center</title>
+  <title>Anbessa City Bus • Megenagna-Mexico Corridor Control</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
@@ -10,10 +10,9 @@
     * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background:#0A121E; color:#E2E8F0; padding:16px 20px; min-height:100vh; }
 
-    /* Top Command Header */
     header { background:#0F223A; border:1px solid #1E293B; border-radius:14px; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
     .brand { display:flex; align-items:center; gap:12px; }
-    .brand-logo { background:#0284C7; color:white; padding:8px 12px; border-radius:10px; font-weight:900; font-size:20px; }
+    .brand-logo { background:#D97706; color:white; padding:8px 12px; border-radius:10px; font-weight:900; font-size:20px; }
     .brand-text h1 { font-size:16px; font-weight:800; color:#F8FAFC; }
     .brand-text p { font-size:11px; color:#94A3B8; margin-top:2px; }
     .status-badge { background:#064E3B; color:#34D399; font-size:11px; font-weight:bold; padding:6px 14px; border-radius:20px; border:1px solid #059669; }
@@ -25,15 +24,13 @@
     .kpi-val { font-size:22px; font-weight:900; color:#38BDF8; margin-top:4px; }
     .kpi-sub { font-size:10px; color:#10B981; font-weight:bold; }
 
-    /* Main Split: Left Map (50%) + Right Dispatcher & Ledger (50%) */
+    /* Split: Map + Dispatch & Ledger */
     .split-row { display:grid; grid-template-columns:1.1fr 0.9fr; gap:14px; margin-bottom:16px; }
-    
     .panel-box { background:#0F172A; border:1px solid #1E293B; border-radius:16px; padding:14px; display:flex; flex-direction:column; }
     .panel-header { font-size:12px; font-weight:bold; color:#F8FAFC; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; text-transform:uppercase; letter-spacing:0.5px; }
-    
     #map { height:430px; border-radius:12px; border:1px solid #334155; }
 
-    /* TARGETED DELAY DISPATCH BOX */
+    /* Delay Dispatch Box */
     .dispatch-tool { background:#1E293B; border:1px solid #D97706; border-radius:12px; padding:12px; margin-bottom:12px; }
     .dispatch-title { font-size:12px; font-weight:bold; color:#FBBF24; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
     .ctrl-label { font-size:10px; color:#94A3B8; font-weight:bold; margin-bottom:3px; display:block; }
@@ -43,7 +40,7 @@
     .delay-chip { flex:1; text-align:center; padding:7px 0; background:#0F172A; border:1px solid #334155; border-radius:8px; font-size:11px; font-weight:bold; color:#F8FAFC; cursor:pointer; }
     .delay-chip.active { background:#D97706; border-color:#F59E0B; color:white; }
 
-    .btn-broadcast { width:100%; background:#DC2626; color:white; border:none; padding:12px; border-radius:10px; font-weight:bold; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(220,38,38,0.4); }
+    .btn-broadcast { width:100%; background:#DC2626; color:white; border:none; padding:12px; border-radius:10px; font-weight:bold; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px; }
     .btn-broadcast:hover { background:#B91C1C; }
 
     /* Transaction Table */
@@ -52,13 +49,11 @@
     th { background:#1E293B; color:#94A3B8; padding:8px; font-weight:bold; position:sticky; top:0; }
     td { padding:8px; border-bottom:1px solid #1E293B; color:#CBD5E1; }
     .provider-telebirr { background:#FEF3C7; color:#92400E; padding:2px 6px; border-radius:4px; font-weight:bold; font-size:9px; }
-    .provider-cbe { background:#CCFBF1; color:#0F766E; padding:2px 6px; border-radius:4px; font-weight:bold; font-size:9px; }
 
-    /* Full-Width Fleet Table */
+    /* Fleet Table */
     .fleet-section { background:#0F172A; border:1px solid #1E293B; border-radius:16px; padding:16px; }
     .status-pill-green { background:#064E3B; color:#34D399; font-size:10px; font-weight:bold; padding:3px 8px; border-radius:12px; }
     .status-pill-yellow { background:#78350F; color:#FBBF24; font-size:10px; font-weight:bold; padding:3px 8px; border-radius:12px; }
-    .status-pill-gray { background:#334155; color:#94A3B8; font-size:10px; font-weight:bold; padding:3px 8px; border-radius:12px; }
   </style>
 </head>
 <body>
@@ -68,19 +63,19 @@
     <div class="brand">
       <div class="brand-logo">🚌</div>
       <div class="brand-text">
-        <h1>Addis Ababa Transport Bureau • Central Dispatch Operations</h1>
-        <p>የአዲስ አበባ ከተማ ትራንስፖርት ቢሮ • Live Fleet Telemetry & Commuter Dispatch Center</p>
+        <h1>Anbessa City Bus Enterprise • Megenagna-Mexico Dispatch Console</h1>
+        <p>የአንበሳ የከተማ አውቶቡስ አገልግሎት ድርጅት • Pilot Corridor Fleet Operations</p>
       </div>
     </div>
-    <div class="status-badge">● LIVE DISPATCH SYSTEM ACTIVE</div>
+    <div class="status-badge">● CORRIDOR DISPATCH ACTIVE</div>
   </header>
 
   <!-- 4 OPERATOR METRICS -->
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-title">Active Buses in Service</div>
-      <div class="kpi-val" id="kpi-fleet">4 Vehicles</div>
-      <div class="kpi-sub">Line 4 & Line 12 Corridors</div>
+      <div class="kpi-title">Active Buses on Corridor</div>
+      <div class="kpi-val" id="kpi-fleet">2 Buses</div>
+      <div class="kpi-sub">Line 4 & Line 4B</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">Live App Users (Flutter)</div>
@@ -88,9 +83,9 @@
       <div class="kpi-sub">Connected via WebSockets</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-title">Telebirr & CBE Fares Today</div>
+      <div class="kpi-title">Telebirr Fares Today</div>
       <div class="kpi-val" id="kpi-revenue" style="color:#F59E0B;">125.00 ETB</div>
-      <div class="kpi-sub">Digital Contactless Revenue</div>
+      <div class="kpi-sub">Digital Municipal Revenue</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">Signal Latency</div>
@@ -99,14 +94,14 @@
     </div>
   </div>
 
-  <!-- SPLIT: LEFT MAP (50%) + RIGHT DISPATCH & LEDGER (50%) -->
+  <!-- SPLIT: LEFT MAP + RIGHT DISPATCH & LEDGER -->
   <div class="split-row">
     
     <!-- LEFT: MAP -->
     <div class="panel-box">
       <div class="panel-header">
-        <span>MUNICIPAL TRANSIT CORRIDOR MAP</span>
-        <span style="color:#38BDF8; font-size:11px;">● LIVE SATELLITE PINS</span>
+        <span>MEGENAGNA - MEXICO CORRIDOR MAP</span>
+        <span style="color:#38BDF8; font-size:11px;">● 🔵 Line 4 Express | 🟡 Line 4B Local</span>
       </div>
       <div id="map"></div>
     </div>
@@ -114,18 +109,17 @@
     <!-- RIGHT: BROADCAST TOOL & LIVE REVENUE LEDGER -->
     <div class="panel-box">
       
-      <!-- 🚨 1. TARGETED ROUTE DELAY DISPATCH TOOL -->
+      <!-- TARGETED DELAY DISPATCH TOOL -->
       <div class="dispatch-tool">
         <div class="dispatch-title">
           <span>📢 BROADCAST ROUTE DELAY TO COMMUTERS</span>
           <button onclick="clearDelays()" style="background:#334155; color:#F8FAFC; border:none; padding:4px 8px; border-radius:4px; font-size:10px; cursor:pointer;">Clear Delays</button>
         </div>
         
-        <label class="ctrl-label">1. SELECT TARGET ROUTE:</label>
+        <label class="ctrl-label">1. SELECT ANBESSA ROUTE:</label>
         <select id="route-select" class="input-ctrl">
-          <option value="Line 4 Anbessa Express">Line 4 Anbessa Express (Megenagna ➔ Mexico)</option>
-          <option value="Line 12 Sheger">Line 12 Sheger Express (Bole ➔ Mexico)</option>
-          <option value="Line 4B Anbessa">Line 4B Anbessa (Megenagna ➔ Stadium)</option>
+          <option value="Line 4 Anbessa Express">Line 4 Express (via 22 & Bambis)</option>
+          <option value="Line 4B Anbessa Local">Line 4B Local (via Urael & Kazanchis)</option>
         </select>
 
         <label class="ctrl-label">2. CHOOSE DELAY DURATION:</label>
@@ -138,20 +132,19 @@
 
         <label class="ctrl-label">3. REASON FOR DELAY:</label>
         <select id="cause-select" class="input-ctrl">
-          <option value="Heavy Traffic Congestion (የትራፊክ መጨናነቅ)">Heavy Traffic Congestion (የትራፊክ መጨናነቅ)</option>
-          <option value="Vehicle Breakdown at Bambis (የአውቶቡስ ብልሽት)">Vehicle Breakdown at Bambis (የአውቶቡስ ብልሽት)</option>
-          <option value="Road Maintenance Detour (የመንገድ ስራ)">Road Maintenance Detour (የመንገድ ስራ)</option>
+          <option value="Heavy Traffic Jam at Bambis (የትራፊክ መጨናነቅ)">Heavy Traffic at Bambis (የትራፊክ መጨናነቅ)</option>
+          <option value="Vehicle Breakdown (የአውቶቡስ ብልሽት)">Vehicle Breakdown (የአውቶቡስ ብልሽት)</option>
+          <option value="Road Maintenance Detour (የመንገድ ስራ)">Road Maintenance (የመንገድ ስራ)</option>
         </select>
 
-        <!-- THE BIG BROADCAST BUTTON -->
         <button class="btn-broadcast" onclick="broadcastRouteDelay()">
-          <span>📢 BROADCAST DELAY TO ALL APP PASSENGERS</span>
+          <span>📢 BROADCAST DELAY TO PASSENGERS</span>
         </button>
       </div>
 
-      <!-- 2. REAL PASSENGER PAYMENT LEDGER -->
+      <!-- LIVE TELEBIRR FARE LEDGER -->
       <div class="panel-header" style="margin-top:4px;">
-        <span>LIVE TELEBIRR / CBE FARE LEDGER</span>
+        <span>LIVE TELEBIRR MUNICIPAL LEDGER</span>
         <span style="color:#10B981; font-size:10px;">● REAL-TIME STREAM</span>
       </div>
       <div class="table-container">
@@ -166,9 +159,7 @@
               <th>Time</th>
             </tr>
           </thead>
-          <tbody id="tx-table-body">
-            <!-- Populated live -->
-          </tbody>
+          <tbody id="tx-table-body"></tbody>
         </table>
       </div>
 
@@ -176,53 +167,27 @@
 
   </div>
 
-  <!-- FULL-WIDTH FLEET ROSTER TABLE -->
+  <!-- ANBESSA FLEET COMPARISON TABLE -->
   <div class="fleet-section">
     <div class="panel-header">
-      <span>FLEET OPERATIONAL ROSTER & VEHICLE CATEGORIES</span>
-      <span style="color:#94A3B8; font-size:11px;">Megenagna • Haya Hulet • Stadium • Mexico</span>
-    </div>
-
-    <!-- On-Time Fleet -->
-    <div style="font-size:12px; font-weight:bold; margin:8px 0; color:#34D399;">
-      ● ACTIVE & ON-TIME FLEET
+      <span>ANBESSA CORRIDOR FLEET ROSTER (LINE 4 & 4B)</span>
+      <span style="color:#94A3B8; font-size:11px;">Megenagna Terminal ➔ Mexico Square</span>
     </div>
     <table>
       <thead>
         <tr>
           <th>Vehicle ID</th>
-          <th>Company</th>
+          <th>Corridor Line</th>
+          <th>Route Description</th>
           <th>Assigned Driver</th>
-          <th>Line</th>
           <th>Speed</th>
           <th>Passenger Load</th>
-          <th>Next Station</th>
+          <th>Approaching Station</th>
           <th>ETA to Mexico</th>
           <th>Status</th>
         </tr>
       </thead>
-      <tbody id="fleet-ontime-body"></tbody>
-    </table>
-
-    <!-- Delay Watchlist -->
-    <div style="font-size:12px; font-weight:bold; margin:16px 0 8px 0; color:#FBBF24;">
-      ● CONGESTION & DELAY WATCHLIST
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Vehicle ID</th>
-          <th>Company</th>
-          <th>Assigned Driver</th>
-          <th>Line</th>
-          <th>Speed</th>
-          <th>Passenger Load</th>
-          <th>Bottleneck Location</th>
-          <th>ETA to Mexico</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody id="fleet-delayed-body"></tbody>
+      <tbody id="fleet-body"></tbody>
     </table>
   </div>
 
@@ -238,15 +203,27 @@
     const map = L.map('map').setView([9.0145, 38.7700], 13);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
 
-    const corridor = [
-      [9.0197, 38.7989],
+    // Route 1 Polyline: Line 4 Express (Blue)
+    const line4Path = [
+      [9.0197, 38.7989], // Megenagna
       [9.0175, 38.7905],
-      [9.0155, 38.7820],
-      [9.0130, 38.7710],
-      [9.0105, 38.7578],
-      [9.0108, 38.7444]
+      [9.0155, 38.7820], // Haya Hulet
+      [9.0130, 38.7710], // Bambis
+      [9.0105, 38.7578], // Stadium
+      [9.0108, 38.7444]  // Mexico
     ];
-    L.polyline(corridor, { color: '#0284C7', weight: 5, opacity: 0.8 }).addTo(map);
+    L.polyline(line4Path, { color: '#0284C7', weight: 5, opacity: 0.9 }).addTo(map);
+
+    // Route 2 Polyline: Line 4B Local (Gold/Yellow)
+    const line4BPath = [
+      [9.0197, 38.7989], // Megenagna
+      [9.0180, 38.7860],
+      [9.0160, 38.7780], // Urael
+      [9.0142, 38.7700], // Kazanchis
+      [9.0115, 38.7610], // Estifanos
+      [9.0108, 38.7444]  // Mexico
+    ];
+    L.polyline(line4BPath, { color: '#D97706', weight: 5, dashArray: '6, 6', opacity: 0.9 }).addTo(map);
 
     const busMarkers = {};
     const socket = io('http://localhost:5000');
@@ -256,11 +233,10 @@
       tbody.innerHTML = '';
       txList.forEach(tx => {
         const tr = document.createElement('tr');
-        const badgeClass = tx.provider === 'Telebirr' ? 'provider-telebirr' : 'provider-cbe';
         tr.innerHTML = `
           <td style="font-weight:bold; color:#38BDF8;">${tx.txId}</td>
           <td style="font-weight:bold; color:#F8FAFC;">${tx.passenger}</td>
-          <td><span class="${badgeClass}">${tx.provider}</span></td>
+          <td><span class="provider-telebirr">Telebirr</span></td>
           <td style="font-weight:bold; color:#10B981;">${tx.amount}</td>
           <td>${tx.busId}</td>
           <td style="color:#94A3B8;">${tx.time}</td>
@@ -270,47 +246,29 @@
     }
 
     function renderFleet(fleet) {
-      const onTimeBody = document.getElementById('fleet-ontime-body');
-      const delayedBody = document.getElementById('fleet-delayed-body');
-      onTimeBody.innerHTML = '';
-      delayedBody.innerHTML = '';
+      const tbody = document.getElementById('fleet-body');
+      tbody.innerHTML = '';
 
       fleet.forEach(b => {
-        if (b.category === 'On Time') {
-          onTimeBody.innerHTML += `
-            <tr>
-              <td style="font-weight:bold; color:#38BDF8;">🚍 ${b.busId}</td>
-              <td>${b.company}</td>
-              <td>${b.driver}</td>
-              <td>${b.line}</td>
-              <td>${b.speedKmh} km/h</td>
-              <td>${b.capacity}</td>
-              <td>${b.nextStop}</td>
-              <td style="font-weight:bold; color:#38BDF8;">${b.etaMinutes} MINS</td>
-              <td><span class="status-pill-green">● ON TIME</span></td>
-            </tr>
-          `;
-        } else {
-          delayedBody.innerHTML += `
-            <tr>
-              <td style="font-weight:bold; color:#FBBF24;">🚍 ${b.busId}</td>
-              <td>${b.company}</td>
-              <td>${b.driver}</td>
-              <td>${b.line}</td>
-              <td style="color:#F87171; font-weight:bold;">${b.speedKmh} km/h</td>
-              <td>${b.capacity}</td>
-              <td>${b.nextStop}</td>
-              <td style="font-weight:bold; color:#FBBF24;">${b.etaMinutes} MINS</td>
-              <td><span class="status-pill-yellow">● DELAYED (+${selectedDelayMinutes}m)</span></td>
-            </tr>
-          `;
-        }
+        const isDelayed = b.status.includes('Delayed');
+        tbody.innerHTML += `
+          <tr>
+            <td style="font-weight:bold; color:${b.busId === 'ANB-1042' ? '#38BDF8' : '#FBBF24'};">🚍 ${b.busId}</td>
+            <td style="font-weight:bold;">${b.line}</td>
+            <td style="color:#94A3B8;">${b.routeType}</td>
+            <td>${b.driver}</td>
+            <td>${b.speedKmh} km/h</td>
+            <td>${b.capacity}</td>
+            <td>${b.nextStop}</td>
+            <td style="font-weight:bold; color:${b.busId === 'ANB-1042' ? '#38BDF8' : '#FBBF24'};">${b.etaMinutes} MINS</td>
+            <td><span class="${isDelayed ? 'status-pill-yellow' : 'status-pill-green'}">● ${b.status}</span></td>
+          </tr>
+        `;
 
-        // Live Map Marker
-        if (b.lat && b.lng && b.category !== 'Standby') {
+        if (b.lat && b.lng) {
           if (!busMarkers[b.busId]) {
             const icon = L.divIcon({
-              html: `<div style="background:${b.company.includes('Sheger') ? '#0284C7' : '#D97706'}; color:white; font-size:10px; font-weight:bold; padding:4px 8px; border-radius:12px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.5);">🚍 ${b.busId}</div>`,
+              html: `<div style="background:${b.busId === 'ANB-1042' ? '#0284C7' : '#D97706'}; color:white; font-size:10px; font-weight:bold; padding:4px 8px; border-radius:12px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.5);">🚍 ${b.busId}</div>`,
               iconSize: [80, 25]
             });
             busMarkers[b.busId] = L.marker([b.lat, b.lng], { icon }).addTo(map);
@@ -321,7 +279,6 @@
       });
     }
 
-    // BROADCAST DELAY TO ALL PASSENGERS
     function broadcastRouteDelay() {
       const line = document.getElementById('route-select').value;
       const cause = document.getElementById('cause-select').value;
@@ -329,15 +286,11 @@
       fetch('http://localhost:5000/api/v1/dispatch/route-delay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          line: line,
-          delayMinutes: selectedDelayMinutes,
-          cause: cause
-        })
+        body: JSON.stringify({ line: line, delayMinutes: selectedDelayMinutes, cause: cause })
       })
       .then(r => r.json())
       .then(() => {
-        alert(`🚨 BROADCAST SENT SUCCESSFULLY!\n\nTarget Corridor: ${line}\nDelay: +${selectedDelayMinutes} Minutes\nReason: ${cause}\n\nAll passenger mobile phones on this route have received the live delay banner!`);
+        alert(`🚨 BROADCAST SENT!\nRoute: ${line}\nDelay: +${selectedDelayMinutes}m\nPassengers will see an instant delay notice on their phones!`);
       });
     }
 
@@ -358,11 +311,10 @@
     socket.on('live_ticket_sale', (tx) => {
       const tbody = document.getElementById('tx-table-body');
       const tr = document.createElement('tr');
-      const badgeClass = tx.provider === 'Telebirr' ? 'provider-telebirr' : 'provider-cbe';
       tr.innerHTML = `
         <td style="font-weight:bold; color:#38BDF8;">${tx.txId}</td>
         <td style="font-weight:bold; color:#F8FAFC;">${tx.passenger}</td>
-        <td><span class="${badgeClass}">${tx.provider}</span></td>
+        <td><span class="provider-telebirr">Telebirr</span></td>
         <td style="font-weight:bold; color:#10B981;">${tx.amount}</td>
         <td>${tx.busId}</td>
         <td style="color:#94A3B8;">${tx.time}</td>

@@ -39,60 +39,33 @@
   "fleet": [
     {
       "busId": "ANB-1042",
-      "company": "Anbessa City Bus",
-      "driver": "Kassahun Tadesse (ID: DR-402)",
       "line": "Line 4 Anbessa Express",
-      "route": "Megenagna ➔ Mexico",
-      "category": "Delayed",
-      "speedKmh": 26.5,
-      "capacity": "62% (48/70)",
+      "routeType": "Arterial Express (via 22 & Bambis)",
+      "driver": "Kassahun Tadesse (ID: DR-402)",
+      "speedKmh": 24.9,
+      "capacity": "62% (44/70)",
+      "fareETB": 5,
       "nextStop": "Stadium Station (Gate 3)",
-      "etaMinutes": 14,
-      "lat": 9.0185,
-      "lng": 38.793,
+      "etaMinutes": 4,
+      "status": "On Time",
+      "lat": 9.013,
+      "lng": 38.771,
       "heading": 240
     },
     {
-      "busId": "SHG-502",
-      "company": "Sheger Express",
-      "driver": "Almaz Kebede (ID: DR-118)",
-      "line": "Line 12 Sheger",
-      "route": "Bole ➔ Mexico",
-      "category": "Delayed",
-      "speedKmh": 28,
-      "capacity": "45% (32/70)",
-      "nextStop": "Haya Hulet",
-      "etaMinutes": 19,
-      "lat": 9.0155,
-      "lng": 38.782
-    },
-    {
       "busId": "ANB-1088",
-      "company": "Anbessa City Bus",
+      "line": "Line 4B Anbessa Local",
+      "routeType": "Bypass Corridor (via Urael & Kazanchis)",
       "driver": "Yohannes Bekele (ID: DR-883)",
-      "line": "Line 4B Anbessa",
-      "route": "Megenagna ➔ Stadium",
-      "category": "Delayed",
-      "speedKmh": 8.5,
-      "capacity": "88% (62/70)",
-      "nextStop": "Bambis Traffic Crawl",
-      "etaMinutes": 24,
-      "lat": 9.013,
-      "lng": 38.771
-    },
-    {
-      "busId": "ANB-1015",
-      "company": "Anbessa City Bus",
-      "driver": "Mulugeta Haile (ID: DR-209)",
-      "line": "Line 22 Anbessa",
-      "route": "Shiromeda ➔ Stadium",
-      "category": "Delayed",
-      "speedKmh": 0,
-      "capacity": "0% (Empty)",
-      "nextStop": "Megenagna Depot Bay 4",
-      "etaMinutes": 10,
-      "lat": 9.0197,
-      "lng": 38.7989
+      "speedKmh": 17.2,
+      "capacity": "45% (32/70)",
+      "fareETB": 5,
+      "nextStop": "Kazanchis Commercial Hub",
+      "etaMinutes": 9,
+      "status": "On Time",
+      "lat": 9.018,
+      "lng": 38.786,
+      "heading": 240
     }
   ],
   "telemetry_logs": [
@@ -4880,6 +4853,28 @@
       "severity": "warning",
       "corridor": "Line 4",
       "issuedAt": "7:46:08 PM"
+    }
+  ],
+  "transactions": [
+    {
+      "txId": "TX-36578",
+      "passenger": "Commuter 629",
+      "provider": "Telebirr",
+      "account": "0959••••29",
+      "amount": "5.00 ETB",
+      "busId": "ANB-1042",
+      "station": "Megenagna Terminal",
+      "time": "10:43:56 AM"
+    },
+    {
+      "txId": "TX-73059",
+      "passenger": "Commuter 547",
+      "provider": "Telebirr",
+      "account": "0944••••37",
+      "amount": "5.00 ETB",
+      "busId": "ANB-1042",
+      "station": "My Location ",
+      "time": "10:16:13 AM"
     }
   ]
 }
