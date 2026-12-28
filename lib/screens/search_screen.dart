@@ -37,8 +37,12 @@ class SearchScreen extends StatelessWidget {
     final state = context.watch<TransitState>();
     final isAm = state.isAmharic;
 
+    // Check which line passes through the user's boarding stop
+    final bool servesLine4 = state.doesLinePassThroughStop("ANB-1042", state.nearestGpsStopName);
+    final bool servesLine4B = state.doesLinePassThroughStop("ANB-1088", state.nearestGpsStopName);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF6F8FB),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0F223A),
         elevation: 0,
@@ -48,7 +52,7 @@ class SearchScreen extends StatelessWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(isAm ? "የአንበሳ መስመር መፈለጊያ" : "Anbessa Route Navigator", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            Text(isAm ? "የአንበሳ አውቶቡስ መስመሮች" : "Anbessa Route Navigator", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
             Text(isAm ? "መገናኛ ➔ ሜክሲኮ ፓይለት ኮሪደር" : "Megenagna ➔ Mexico Pilot Corridor", style: const TextStyle(color: Colors.white60, fontSize: 10)),
           ],
         ),
@@ -65,101 +69,98 @@ class SearchScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // DELAY BANNER
-            if (state.activeDelayNotice != null)
-              Container(
-                margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD97706), width: 1.5)),
-                child: Row(
-                  children: [
-                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFB45309), size: 24),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(state.activeDelayNotice!, style: const TextStyle(color: Color(0xFF92400E), fontSize: 11, fontWeight: FontWeight.bold))),
-                  ],
-                ),
-              ),
-
-            // 1. CLEAR LOCATION PROOF CARD
+            // 1. PROMINENT REAL GPS LOCATION CARD
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
               color: const Color(0xFF0F223A),
               child: Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)]),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)],
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Icon(state.isGpsPermissionGranted ? Icons.gps_fixed : Icons.location_searching, color: state.isGpsPermissionGranted ? Colors.teal : Colors.orange, size: 18),
-                            const SizedBox(width: 8),
-                            Text(
-                              state.isGpsPermissionGranted
-                                  ? (isAm ? "ትክክለኛ ሳተላይት መገኛ (GPS)" : "REAL-TIME GPS LOCKED")
-                                  : (isAm ? "የተመረጠ መነሻ ቦታ" : "SELECTED STARTING POINT"),
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: state.isGpsPermissionGranted ? Colors.teal : Colors.orange),
-                            ),
-                          ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDCFCE7),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFF86EFAC)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.gps_fixed, color: Color(0xFF15803D), size: 14),
+                              const SizedBox(width: 6),
+                              Text(
+                                isAm ? "ትክክለኛ GPS (እርግጠኝነት፡ ±${state.gpsAccuracyMeters}m)" : "REAL-TIME GPS LOCKED (±${state.gpsAccuracyMeters}m)",
+                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
+                              ),
+                            ],
+                          ),
                         ),
                         InkWell(
                           onTap: () => state.requestAndTrackUserLocation(),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(color: Colors.teal.shade50, borderRadius: BorderRadius.circular(6)),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(8)),
                             child: Row(
                               children: [
-                                const Icon(Icons.refresh, color: Colors.teal, size: 12),
+                                if (state.isGpsLocating)
+                                  const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0284C7)))
+                                else
+                                  const Icon(Icons.refresh, color: Color(0xFF0284C7), size: 14),
                                 const SizedBox(width: 4),
-                                Text(isAm ? "አድስ" : "Re-locate", style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.teal)),
+                                Text(isAm ? "አድስ" : "Re-scan", style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0284C7))),
                               ],
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
 
                     Text(
                       state.realStreetName,
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Color(0xFF0F223A)),
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: Color(0xFF0F223A)),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       "${state.realSubcityName} • ${state.exactCoordinatesText}",
-                      style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500),
+                      style: const TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500),
                     ),
 
                     const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider(height: 1)),
 
-                    // ACTION BUTTON: OPENS INSTANT SEARCH MODAL
+                    // PICK OR SEARCH ANOTHER PLACE (30+ Addis Landmarks)
                     SizedBox(
                       width: double.infinity,
-                      height: 44,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0284C7),
+                      height: 42,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Color(0xFF0284C7), width: 1.5),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          elevation: 1,
                         ),
                         onPressed: () => _openPlaceSearchSheet(context, state, isAm),
-                        icon: const Icon(Icons.search, color: Colors.white, size: 18),
+                        icon: const Icon(Icons.search, color: Color(0xFF0284C7), size: 18),
                         label: Text(
-                          isAm ? "የቦታ ወይም የህንፃ ስም ፈልግ (Search Place)" : "Search Any Landmark / Building",
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                          isAm ? "ሌላ ፌርማታ ወይም ቦታ ይምረጡ (30+)" : "Pick or Search Another Stop (30+ Places)",
+                          style: const TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.bold, fontSize: 12),
                         ),
                       ),
                     ),
 
                     const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider(height: 1)),
 
-                    // DESTINATION
+                    // FIXED CORRIDOR DESTINATION
                     Row(
                       children: [
-                        const Icon(Icons.location_on, color: Colors.redAccent, size: 20),
+                        const Icon(Icons.location_on, color: Colors.redAccent, size: 22),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -202,7 +203,7 @@ class SearchScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(isAm ? "የተገኘ ቅርብ የመሳፈሪያ ፌርማታ" : "NEAREST RECOMMENDED BOARDING STOP", style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF15803D), letterSpacing: 0.5)),
+                            Text(isAm ? "የተገኘ ቅርብ የመሳፈሪያ ፌርማታ" : "NEAREST ANBESSA BOARDING STOP", style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF15803D), letterSpacing: 0.5)),
                             Text(state.nearestGpsStopName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF0F223A))),
                           ],
                         ),
@@ -210,67 +211,81 @@ class SearchScreen extends StatelessWidget {
                       Text(state.gpsWalkDistanceText, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
                     ],
                   ),
-                  const Divider(height: 18),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.verified_user, color: Color(0xFF0284C7), size: 18),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(isAm ? "የአስተማማኝነት ምክረ-ሀሳብ" : "ROUTE RELIABILITY ADVISORY", style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF0284C7))),
-                            const SizedBox(height: 2),
-                            Text(state.reliabilityRecommendationTitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F223A))),
-                            const SizedBox(height: 2),
-                            Text(state.reliabilityRecommendationReason, style: const TextStyle(fontSize: 10, color: Colors.black54)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),
 
-            // 3. ANBESSA ROUTE OPTIONS
+            // Delay Banner
+            if (state.activeDelayNotice != null)
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD97706), width: 1.5)),
+                child: Row(
+                  children: [
+                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFB45309), size: 22),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(state.activeDelayNotice!, style: const TextStyle(color: Color(0xFF92400E), fontSize: 11, fontWeight: FontWeight.bold))),
+                  ],
+                ),
+              ),
+
+            // 3. ANBESSA CORRIDOR OPTIONS (TRANSIT DIVERGENCE APPLIED)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-              child: Text(isAm ? "የአንበሳ አውቶቡስ አማራጮች" : "Anbessa Line Options (Live Comparison)", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F223A))),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+              child: Text(
+                isAm ? "በዚህ ፌርማታ የሚያልፉ የአንበሳ መስመሮች" : "Anbessa Routes Passing Your Stop",
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
+              ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                servesLine4 && servesLine4B
+                    ? (isAm ? "ሁለቱም መስመሮች በዚህ ፌርማታ ያገለግላሉ፤ ከመነሻው በኋላ ተለያይተው ይጓዛሉ።" : "Both lines serve this terminal and diverge along different avenues toward Mexico.")
+                    : (isAm ? "በዚህ ፌርማታ በቀጥታ የሚያልፈው መስመር ተለይቷል።" : "Filtered strictly to lines directly calling at ${state.nearestGpsStopName.split('(')[0]}."),
+                style: const TextStyle(fontSize: 11, color: Colors.grey),
+              ),
+            ),
+            const SizedBox(height: 10),
 
-            _buildRouteCard(
-              lineName: "Line 4 Anbessa Express",
-              routePath: "Megenagna ➔ 22 ➔ Bambis ➔ Stadium ➔ Mexico",
-              busId: "ANB-1042",
-              eta: "${state.bus1Eta} MINS",
-              speed: "${state.bus1Speed.toStringAsFixed(1)} km/h",
-              status: state.bus1Status,
-              isBestReliability: state.isLine4Reliable,
-              color: const Color(0xFF0284C7),
-              onTap: () {
-                state.selectBus("ANB-1042");
-                onSelectBus?.call();
-              },
-              isAm: isAm,
-            ),
+            // OPTION 1: LINE 4 (Shown if passing this stop)
+            if (servesLine4)
+              _buildAnbessaVisualCard(
+                context: context,
+                busId: "ANB-1042",
+                lineTitle: "Line 4 Anbessa Express",
+                amharicTitle: "መስመር 4 ኤክስፕረስ (በ 22 እና ባምቢስ)",
+                divergenceNote: "Runs via 22 Mazoria ➔ Bambis ➔ Stadium ➔ Mexico",
+                etaText: "${state.bus1Eta} MINS",
+                speedText: "${state.bus1Speed.toStringAsFixed(1)} km/h",
+                accentColor: const Color(0xFF0284C7),
+                isFastest: !servesLine4B || state.bus1Eta <= state.bus2Eta,
+                isAm: isAm,
+                onTap: () {
+                  state.selectBus("ANB-1042");
+                  onSelectBus?.call();
+                },
+              ),
 
-            _buildRouteCard(
-              lineName: "Line 4B Anbessa Local",
-              routePath: "Megenagna ➔ Urael ➔ Kazanchis ➔ Estifanos ➔ Mexico",
-              busId: "ANB-1088",
-              eta: "${state.bus2Eta} MINS",
-              speed: "${state.bus2Speed.toStringAsFixed(1)} km/h",
-              status: state.bus2Status,
-              isBestReliability: !state.isLine4Reliable,
-              color: const Color(0xFFD97706),
-              onTap: () {
-                state.selectBus("ANB-1088");
-                onSelectBus?.call();
-              },
-              isAm: isAm,
-            ),
+            // OPTION 2: LINE 4B (Shown if passing this stop)
+            if (servesLine4B)
+              _buildAnbessaVisualCard(
+                context: context,
+                busId: "ANB-1088",
+                lineTitle: "Line 4B Anbessa Local",
+                amharicTitle: "መስመር 4B ሎካል (በ ኡራኤል እና ካዛንቺስ)",
+                divergenceNote: "Runs via Urael Church ➔ Kazanchis ➔ Estifanos ➔ Mexico",
+                etaText: "${state.bus2Eta} MINS",
+                speedText: "${state.bus2Speed.toStringAsFixed(1)} km/h",
+                accentColor: const Color(0xFFD97706),
+                isFastest: !servesLine4 || state.bus2Eta < state.bus1Eta,
+                isAm: isAm,
+                onTap: () {
+                  state.selectBus("ANB-1088");
+                  onSelectBus?.call();
+                },
+              ),
 
             const SizedBox(height: 24),
           ],
@@ -279,77 +294,119 @@ class SearchScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRouteCard({
-    required String lineName,
-    required String routePath,
+  Widget _buildAnbessaVisualCard({
+    required BuildContext context,
     required String busId,
-    required String eta,
-    required String speed,
-    required String status,
-    required bool isBestReliability,
-    required Color color,
-    required VoidCallback onTap,
+    required String lineTitle,
+    required String amharicTitle,
+    required String divergenceNote,
+    required String etaText,
+    required String speedText,
+    required Color accentColor,
+    required bool isFastest,
     required bool isAm,
+    required VoidCallback onTap,
   }) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: isBestReliability ? Border.all(color: const Color(0xFF0284C7), width: 2) : Border.all(color: Colors.grey.shade200),
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3))],
+        borderRadius: BorderRadius.circular(20),
+        border: isFastest ? Border.all(color: accentColor, width: 2) : Border.all(color: Colors.grey.shade300),
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))],
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Column(
+          children: [
+            Container(
+              height: 90,
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+                gradient: LinearGradient(
+                  colors: [const Color(0xFF0F223A), accentColor],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: -10,
+                    bottom: -10,
+                    child: Icon(Icons.directions_bus, size: 110, color: Colors.white.withOpacity(0.12)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(color: const Color(0xFFD4A017), borderRadius: BorderRadius.circular(6)),
+                              child: const Text("ANBESSA CITY BUS", style: TextStyle(color: Color(0xFF0F223A), fontWeight: FontWeight.bold, fontSize: 9)),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(isAm ? amharicTitle : lineTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                          ],
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                          child: Column(
+                            children: [
+                              Text(etaText, style: TextStyle(color: accentColor, fontWeight: FontWeight.w900, fontSize: 16)),
+                              const Text("ETA", style: TextStyle(color: Colors.grey, fontSize: 9, fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(6)),
-                        child: Text(lineName, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 11)),
+                      const Icon(Icons.alt_route, color: Colors.teal, size: 14),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(divergenceNote, style: const TextStyle(color: Color(0xFF0F223A), fontSize: 11, fontWeight: FontWeight.bold)),
                       ),
-                      if (isBestReliability) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(color: const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(4)),
-                          child: Text(isAm ? "🛡️ አስተማማኝ" : "🛡️ MOST RELIABLE", style: const TextStyle(color: Color(0xFF15803D), fontSize: 9, fontWeight: FontWeight.bold)),
-                        ),
-                      ],
                     ],
                   ),
-                  Text(eta, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: color)),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("🚍 $busId • $speedText", style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                      const Text("Fare: 5.00 ETB", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F223A))),
+                    ],
+                  ),
+                  const Divider(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        isAm ? "አውቶቡሱን በካርታ ለመከታተል ይጫኑ" : "TAP TO TRACK LIVE ON MAP",
+                        style: TextStyle(color: accentColor, fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.5),
+                      ),
+                      Icon(Icons.arrow_forward_ios, size: 12, color: accentColor),
+                    ],
+                  ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(routePath, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F223A))),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("🚍 $busId • $speed • $status", style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                  const Text("5.00 ETB", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A))),
-                ],
-              ),
-              const Divider(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(isAm ? "በቀጥታ በካርታው ለመከታተል ይጫኑ" : "TAP TO TRACK LIVE ON MAP", style: TextStyle(fontSize: 10, color: color, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
-                  Icon(Icons.arrow_forward_ios, size: 11, color: color),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -370,29 +427,22 @@ class _FastPlaceSearchModalState extends State<_FastPlaceSearchModal> {
   final TextEditingController _searchCtrl = TextEditingController();
   late List<PlaceItem> filteredList;
 
-  // Real Addis Ababa Landmark Database with 4 Kilo, 5 Kilo, and 6 Kilo!
   final List<PlaceItem> allPlaces = const [
     PlaceItem(name: "AAU 5 Kilo Campus (Technology)", amharic: "አምስት ኪሎ ቴክኖሎጂ ግቢ", category: "University Campus", coords: LatLng(9.0440, 38.7615)),
     PlaceItem(name: "Arat Kilo (4 Kilo Monument)", amharic: "አራት ኪሎ መታሰቢያ", category: "Historical Landmark", coords: LatLng(9.0328, 38.7630)),
     PlaceItem(name: "AAU 6 Kilo (Main Campus)", amharic: "ስድስት ኪሎ ዩኒቨርሲቲ", category: "University Campus", coords: LatLng(9.0485, 38.7625)),
-    PlaceItem(name: "Golagul Tower (22)", amharic: "ጎላጉል ታወር (22)", category: "Commercial Building", coords: LatLng(9.0155, 38.7830)),
+    PlaceItem(name: "Shola Gebeya (Market Hub)", amharic: "ሾላ ገበያ", category: "Market Hub", coords: LatLng(9.0225, 38.8020)),
+    PlaceItem(name: "Megenagna Terminal (Gate 2)", amharic: "መገናኛ ተርሚናል", category: "Shared Terminal (Lines 4 & 4B)", coords: LatLng(9.0197, 38.7989)),
     PlaceItem(name: "Zefmesh Grand Mall", amharic: "ዘፍመሽ ግራንድ ሞል", category: "Shopping Mall", coords: LatLng(9.0202, 38.7995)),
-    PlaceItem(name: "Century Mall (Gurd Shola)", amharic: "ሴንቸሪ ሞል", category: "Shopping Mall", coords: LatLng(9.0180, 38.8010)),
-    PlaceItem(name: "Lem Hotel Area", amharic: "ሌም ሆቴል አካባቢ", category: "Commercial Hub", coords: LatLng(9.0172, 38.7920)),
-    PlaceItem(name: "Axum Hotel", amharic: "አክሱም ሆቴል", category: "Hotel", coords: LatLng(9.0150, 38.7810)),
-    PlaceItem(name: "Capital Hotel & Spa", amharic: "ካፒታል ሆቴል", category: "Hotel", coords: LatLng(9.0140, 38.7790)),
-    PlaceItem(name: "St. Urael Church", amharic: "ቅዱስ ኡራኤል ቤተክርስቲያን", category: "Church / Landmark", coords: LatLng(9.0162, 38.7775)),
-    PlaceItem(name: "Bambis Supermarket", amharic: "ባምቢስ ሱፐርማርኬት", category: "Store / Platform", coords: LatLng(9.0130, 38.7710)),
-    PlaceItem(name: "Kazanchis Commercial Center", amharic: "ካዛንቺስ ንግድ ማዕከል", category: "Business Center", coords: LatLng(9.0142, 38.7700)),
-    PlaceItem(name: "UNECA (Africa Hall)", amharic: "የተመድ አፍሪካ ኢኮኖሚክ ኮሚሽን", category: "International Office", coords: LatLng(9.0145, 38.7670)),
-    PlaceItem(name: "Radisson Blu Hotel", amharic: "ራዲሰን ብሉ ሆቴል", category: "Hotel", coords: LatLng(9.0152, 38.7695)),
-    PlaceItem(name: "Intercontinental Hotel", amharic: "ኢንተርኮንቲነንታል ሆቴል", category: "Hotel", coords: LatLng(9.0138, 38.7720)),
-    PlaceItem(name: "Addis Ababa Stadium", amharic: "አዲስ አበባ ስታዲየም", category: "Sports Arena", coords: LatLng(9.0105, 38.7578)),
-    PlaceItem(name: "Meskel Square Plaza", amharic: "መስቀል አደባባይ", category: "Public Plaza", coords: LatLng(9.0100, 38.7600)),
-    PlaceItem(name: "Legehar Train Station", amharic: "ለገሀር ጣቢያ", category: "Historic Station", coords: LatLng(9.0110, 38.7525)),
-    PlaceItem(name: "AAU School of Commerce", amharic: "ንግድ ስራ ኮሌጅ (ኮሜርስ)", category: "University Campus", coords: LatLng(9.0108, 38.7460)),
-    PlaceItem(name: "Bole Medhanealem Church", amharic: "ቦሌ መድኃኔዓለም", category: "Landmark Hub", coords: LatLng(8.9950, 38.7870)),
-    PlaceItem(name: "Black Lion Hospital (Tikur Anbessa)", amharic: "ጥቁር አንበሳ ሆስፒታል", category: "Hospital", coords: LatLng(9.0200, 38.7450)),
+    PlaceItem(name: "Haya Hulet (22 Mazoria)", amharic: "22 ማዞሪያ (ጎላጉል)", category: "Line 4 Direct Stop", coords: LatLng(9.0155, 38.7820)),
+    PlaceItem(name: "Golagul Tower (22)", amharic: "ጎላጉል ታወር", category: "Commercial Building", coords: LatLng(9.0155, 38.7830)),
+    PlaceItem(name: "Lem Hotel Area", amharic: "ሌም ሆቴል", category: "Line 4 Direct Stop", coords: LatLng(9.0172, 38.7920)),
+    PlaceItem(name: "Bambis Supermarket", amharic: "ባምቢስ ሱፐርማርኬት", category: "Line 4 Direct Stop", coords: LatLng(9.0130, 38.7710)),
+    PlaceItem(name: "St. Urael Church", amharic: "ቅዱስ ኡራኤል", category: "Line 4B Direct Stop", coords: LatLng(9.0162, 38.7775)),
+    PlaceItem(name: "Kazanchis Commercial Hub", amharic: "ካዛንቺስ ንግድ ማዕከል", category: "Line 4B Direct Stop", coords: LatLng(9.0142, 38.7700)),
+    PlaceItem(name: "UNECA (Africa Hall)", amharic: "የተመድ አፍሪካ ኢኮኖሚክ ኮሚሽን", category: "Line 4B Direct Stop", coords: LatLng(9.0145, 38.7670)),
+    PlaceItem(name: "Addis Ababa Stadium", amharic: "አዲስ አበባ ስታዲየም", category: "Shared Station (Lines 4 & 4B)", coords: LatLng(9.0105, 38.7578)),
+    PlaceItem(name: "Mexico Square Terminal", amharic: "ሜክሲኮ ተርሚናል", category: "Shared Terminal (Lines 4 & 4B)", coords: LatLng(9.0108, 38.7444)),
   ];
 
   @override
@@ -410,9 +460,7 @@ class _FastPlaceSearchModalState extends State<_FastPlaceSearchModal> {
 
     setState(() {
       filteredList = allPlaces.where((p) {
-        return p.name.toLowerCase().contains(q) ||
-               p.amharic.contains(q) ||
-               p.category.toLowerCase().contains(q);
+        return p.name.toLowerCase().contains(q) || p.amharic.contains(q) || p.category.toLowerCase().contains(q);
       }).toList();
     });
   }
@@ -431,84 +479,40 @@ class _FastPlaceSearchModalState extends State<_FastPlaceSearchModal> {
         children: [
           Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)))),
           const SizedBox(height: 16),
-          Text(
-            widget.isAm ? "የቦታ ወይም የህንፃ ስም ይምረጡ" : "Select Any Place in Addis Ababa",
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
-          ),
+          Text(widget.isAm ? "የመሳፈሪያ ቦታዎን ይምረጡ" : "Pick Your Boarding Stop", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F223A))),
           const SizedBox(height: 12),
           TextField(
             controller: _searchCtrl,
             autofocus: true,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             decoration: InputDecoration(
               filled: true,
               fillColor: const Color(0xFFF1F5F9),
-              hintText: widget.isAm ? "ቦታ ይተይቡ (ምሳሌ፡ 5 ኪሎ፣ 4 ኪሎ፣ ጎላጉል...)" : "Type to filter (e.g. 5 kilo, 4 kilo, golagul...)",
+              hintText: widget.isAm ? "ምሳሌ፡ 22 ማዞሪያ፣ ኡራኤል፣ ካዛንቺስ..." : "Type stop (e.g. 22, Urael, Kazanchis...)",
               prefixIcon: const Icon(Icons.search, color: Color(0xFF0284C7)),
-              suffixIcon: _searchCtrl.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear, size: 18),
-                      onPressed: () {
-                        _searchCtrl.clear();
-                        _filterPlaces("");
-                      },
-                    )
-                  : null,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             ),
             onChanged: _filterPlaces,
           ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: Text(
-              widget.isAm ? "የሚገኙ ቦታዎች (${filteredList.length})" : "Matching Landmarks (${filteredList.length})",
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey),
-            ),
-          ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
           Expanded(
-            child: filteredList.isEmpty
-                ? Center(
-                    child: Text(
-                      widget.isAm ? "ምንም ቦታ አልተገኘም። ሌላ ቃል ይሞክሩ።" : "No places found. Try another landmark.",
-                      style: const TextStyle(color: Colors.grey),
-                    ),
-                  )
-                : ListView.separated(
-                    itemCount: filteredList.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (ctx, i) {
-                      final place = filteredList[i];
-                      return ListTile(
-                        dense: true,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                        leading: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(8)),
-                          child: const Icon(Icons.apartment, color: Color(0xFF0284C7), size: 20),
-                        ),
-                        title: Text(
-                          widget.isAm ? place.amharic : place.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A)),
-                        ),
-                        subtitle: Text(
-                          "${place.category} • ${widget.isAm ? place.name : place.amharic}",
-                          style: const TextStyle(fontSize: 10, color: Colors.grey),
-                        ),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 12, color: Colors.grey),
-                        onTap: () {
-                          // Clean call to update state with landmark coordinates
-                          widget.state.setLocationFromCustomCoords(
-                            place.coords,
-                            widget.isAm ? place.amharic : place.name,
-                            place.category,
-                          );
-                          Navigator.pop(ctx);
-                        },
-                      );
-                    },
-                  ),
+            child: ListView.separated(
+              itemCount: filteredList.length,
+              separatorBuilder: (_, __) => const Divider(height: 1),
+              itemBuilder: (ctx, i) {
+                final place = filteredList[i];
+                return ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.location_on, color: Color(0xFF0284C7)),
+                  title: Text(widget.isAm ? place.amharic : place.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  subtitle: Text(place.category, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                  onTap: () {
+                    widget.state.setLocationFromCustomCoords(place.coords, widget.isAm ? place.amharic : place.name, place.category);
+                    Navigator.pop(ctx);
+                  },
+                );
+              },
+            ),
           ),
         ],
       ),

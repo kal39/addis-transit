@@ -1,0 +1,332 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Anbessa City Bus • Megenagna-Mexico Corridor Control</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background:#0A121E; color:#E2E8F0; padding:16px 20px; min-height:100vh; }
+
+    header { background:#0F223A; border:1px solid #1E293B; border-radius:14px; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-logo { background:#D97706; color:white; padding:8px 12px; border-radius:10px; font-weight:900; font-size:20px; }
+    .brand-text h1 { font-size:16px; font-weight:800; color:#F8FAFC; }
+    .brand-text p { font-size:11px; color:#94A3B8; margin-top:2px; }
+    .status-badge { background:#064E3B; color:#34D399; font-size:11px; font-weight:bold; padding:6px 14px; border-radius:20px; border:1px solid #059669; }
+
+    /* 4 Live KPI Cards */
+    .kpi-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:14px; }
+    .kpi-card { background:#0F172A; border:1px solid #1E293B; border-radius:12px; padding:12px 16px; }
+    .kpi-title { font-size:10px; color:#94A3B8; font-weight:bold; text-transform:uppercase; letter-spacing:0.5px; }
+    .kpi-val { font-size:22px; font-weight:900; color:#38BDF8; margin-top:4px; }
+    .kpi-sub { font-size:10px; color:#10B981; font-weight:bold; }
+
+    /* Split: Map + Dispatch & Ledger */
+    .split-row { display:grid; grid-template-columns:1.1fr 0.9fr; gap:14px; margin-bottom:16px; }
+    .panel-box { background:#0F172A; border:1px solid #1E293B; border-radius:16px; padding:14px; display:flex; flex-direction:column; }
+    .panel-header { font-size:12px; font-weight:bold; color:#F8FAFC; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; text-transform:uppercase; letter-spacing:0.5px; }
+    #map { height:430px; border-radius:12px; border:1px solid #334155; }
+
+    /* Delay Dispatch Box */
+    .dispatch-tool { background:#1E293B; border:1px solid #D97706; border-radius:12px; padding:12px; margin-bottom:12px; }
+    .dispatch-title { font-size:12px; font-weight:bold; color:#FBBF24; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .ctrl-label { font-size:10px; color:#94A3B8; font-weight:bold; margin-bottom:3px; display:block; }
+    .input-ctrl { width:100%; padding:8px 10px; background:#0F172A; border:1px solid #334155; border-radius:8px; color:#F8FAFC; font-size:11px; font-weight:bold; margin-bottom:8px; }
+
+    .delay-pills { display:flex; gap:6px; margin-bottom:10px; }
+    .delay-chip { flex:1; text-align:center; padding:7px 0; background:#0F172A; border:1px solid #334155; border-radius:8px; font-size:11px; font-weight:bold; color:#F8FAFC; cursor:pointer; }
+    .delay-chip.active { background:#D97706; border-color:#F59E0B; color:white; }
+
+    .btn-broadcast { width:100%; background:#DC2626; color:white; border:none; padding:12px; border-radius:10px; font-weight:bold; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px; }
+    .btn-broadcast:hover { background:#B91C1C; }
+
+    /* Transaction Table */
+    .table-container { max-height:160px; overflow-y:auto; }
+    table { width:100%; border-collapse:collapse; font-size:11px; text-align:left; }
+    th { background:#1E293B; color:#94A3B8; padding:8px; font-weight:bold; position:sticky; top:0; }
+    td { padding:8px; border-bottom:1px solid #1E293B; color:#CBD5E1; }
+    .provider-telebirr { background:#FEF3C7; color:#92400E; padding:2px 6px; border-radius:4px; font-weight:bold; font-size:9px; }
+
+    /* Fleet Table */
+    .fleet-section { background:#0F172A; border:1px solid #1E293B; border-radius:16px; padding:16px; }
+    .status-pill-green { background:#064E3B; color:#34D399; font-size:10px; font-weight:bold; padding:3px 8px; border-radius:12px; }
+    .status-pill-yellow { background:#78350F; color:#FBBF24; font-size:10px; font-weight:bold; padding:3px 8px; border-radius:12px; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">🚌</div>
+      <div class="brand-text">
+        <h1>Anbessa City Bus Enterprise • Megenagna-Mexico Dispatch Console</h1>
+        <p>የአንበሳ የከተማ አውቶቡስ አገልግሎት ድርጅት • Pilot Corridor Fleet Operations</p>
+      </div>
+    </div>
+    <div class="status-badge">● CORRIDOR DISPATCH ACTIVE</div>
+  </header>
+
+  <!-- 4 OPERATOR METRICS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Active Buses on Corridor</div>
+      <div class="kpi-val" id="kpi-fleet">2 Buses</div>
+      <div class="kpi-sub">Line 4 & Line 4B</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Live App Users (Flutter)</div>
+      <div class="kpi-val" id="kpi-commuters" style="color:#10B981;">1 Online</div>
+      <div class="kpi-sub">Connected via WebSockets</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Telebirr Fares Today</div>
+      <div class="kpi-val" id="kpi-revenue" style="color:#F59E0B;">125.00 ETB</div>
+      <div class="kpi-sub">Digital Municipal Revenue</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Signal Latency</div>
+      <div class="kpi-val" id="kpi-latency">24.5 ms</div>
+      <div class="kpi-sub">Real-Time Satellite Uplink</div>
+    </div>
+  </div>
+
+  <!-- SPLIT: LEFT MAP + RIGHT DISPATCH & LEDGER -->
+  <div class="split-row">
+    
+    <!-- LEFT: MAP -->
+    <div class="panel-box">
+      <div class="panel-header">
+        <span>MEGENAGNA - MEXICO CORRIDOR MAP</span>
+        <span style="color:#38BDF8; font-size:11px;">● 🔵 Line 4 Express | 🟡 Line 4B Local</span>
+      </div>
+      <div id="map"></div>
+    </div>
+
+    <!-- RIGHT: BROADCAST TOOL & LIVE REVENUE LEDGER -->
+    <div class="panel-box">
+      
+      <!-- TARGETED DELAY DISPATCH TOOL -->
+      <div class="dispatch-tool">
+        <div class="dispatch-title">
+          <span>📢 BROADCAST ROUTE DELAY TO COMMUTERS</span>
+          <button onclick="clearDelays()" style="background:#334155; color:#F8FAFC; border:none; padding:4px 8px; border-radius:4px; font-size:10px; cursor:pointer;">Clear Delays</button>
+        </div>
+        
+        <label class="ctrl-label">1. SELECT ANBESSA ROUTE:</label>
+        <select id="route-select" class="input-ctrl">
+          <option value="Line 4 Anbessa Express">Line 4 Express (via 22 & Bambis)</option>
+          <option value="Line 4B Anbessa Local">Line 4B Local (via Urael & Kazanchis)</option>
+        </select>
+
+        <label class="ctrl-label">2. CHOOSE DELAY DURATION:</label>
+        <div class="delay-pills">
+          <div class="delay-chip" onclick="setDelay(5, this)">+5m</div>
+          <div class="delay-chip active" onclick="setDelay(10, this)">+10m</div>
+          <div class="delay-chip" onclick="setDelay(15, this)">+15m</div>
+          <div class="delay-chip" onclick="setDelay(30, this)">+30m</div>
+        </div>
+
+        <label class="ctrl-label">3. REASON FOR DELAY:</label>
+        <select id="cause-select" class="input-ctrl">
+          <option value="Heavy Traffic Jam at Bambis (የትራፊክ መጨናነቅ)">Heavy Traffic at Bambis (የትራፊክ መጨናነቅ)</option>
+          <option value="Vehicle Breakdown (የአውቶቡስ ብልሽት)">Vehicle Breakdown (የአውቶቡስ ብልሽት)</option>
+          <option value="Road Maintenance Detour (የመንገድ ስራ)">Road Maintenance (የመንገድ ስራ)</option>
+        </select>
+
+        <button class="btn-broadcast" onclick="broadcastRouteDelay()">
+          <span>📢 BROADCAST DELAY TO PASSENGERS</span>
+        </button>
+      </div>
+
+      <!-- LIVE TELEBIRR FARE LEDGER -->
+      <div class="panel-header" style="margin-top:4px;">
+        <span>LIVE TELEBIRR MUNICIPAL LEDGER</span>
+        <span style="color:#10B981; font-size:10px;">● REAL-TIME STREAM</span>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>TX ID</th>
+              <th>Passenger</th>
+              <th>Provider</th>
+              <th>Fare</th>
+              <th>Vehicle</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="tx-table-body"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ANBESSA FLEET COMPARISON TABLE -->
+  <div class="fleet-section">
+    <div class="panel-header">
+      <span>ANBESSA CORRIDOR FLEET ROSTER (LINE 4 & 4B)</span>
+      <span style="color:#94A3B8; font-size:11px;">Megenagna Terminal ➔ Mexico Square</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Vehicle ID</th>
+          <th>Corridor Line</th>
+          <th>Route Description</th>
+          <th>Assigned Driver</th>
+          <th>Speed</th>
+          <th>Passenger Load</th>
+          <th>Approaching Station</th>
+          <th>ETA to Mexico</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="fleet-body"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let selectedDelayMinutes = 10;
+
+    function setDelay(mins, el) {
+      selectedDelayMinutes = mins;
+      document.querySelectorAll('.delay-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    const map = L.map('map').setView([9.0145, 38.7700], 13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+
+    // Route 1 Polyline: Line 4 Express (Blue)
+    const line4Path = [
+      [9.0197, 38.7989], // Megenagna
+      [9.0175, 38.7905],
+      [9.0155, 38.7820], // Haya Hulet
+      [9.0130, 38.7710], // Bambis
+      [9.0105, 38.7578], // Stadium
+      [9.0108, 38.7444]  // Mexico
+    ];
+    L.polyline(line4Path, { color: '#0284C7', weight: 5, opacity: 0.9 }).addTo(map);
+
+    // Route 2 Polyline: Line 4B Local (Gold/Yellow)
+    const line4BPath = [
+      [9.0197, 38.7989], // Megenagna
+      [9.0180, 38.7860],
+      [9.0160, 38.7780], // Urael
+      [9.0142, 38.7700], // Kazanchis
+      [9.0115, 38.7610], // Estifanos
+      [9.0108, 38.7444]  // Mexico
+    ];
+    L.polyline(line4BPath, { color: '#D97706', weight: 5, dashArray: '6, 6', opacity: 0.9 }).addTo(map);
+
+    const busMarkers = {};
+    const socket = io('http://localhost:5000');
+
+    function renderTransactions(txList) {
+      const tbody = document.getElementById('tx-table-body');
+      tbody.innerHTML = '';
+      txList.forEach(tx => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight:bold; color:#38BDF8;">${tx.txId}</td>
+          <td style="font-weight:bold; color:#F8FAFC;">${tx.passenger}</td>
+          <td><span class="provider-telebirr">Telebirr</span></td>
+          <td style="font-weight:bold; color:#10B981;">${tx.amount}</td>
+          <td>${tx.busId}</td>
+          <td style="color:#94A3B8;">${tx.time}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderFleet(fleet) {
+      const tbody = document.getElementById('fleet-body');
+      tbody.innerHTML = '';
+
+      fleet.forEach(b => {
+        const isDelayed = b.status.includes('Delayed');
+        tbody.innerHTML += `
+          <tr>
+            <td style="font-weight:bold; color:${b.busId === 'ANB-1042' ? '#38BDF8' : '#FBBF24'};">🚍 ${b.busId}</td>
+            <td style="font-weight:bold;">${b.line}</td>
+            <td style="color:#94A3B8;">${b.routeType}</td>
+            <td>${b.driver}</td>
+            <td>${b.speedKmh} km/h</td>
+            <td>${b.capacity}</td>
+            <td>${b.nextStop}</td>
+            <td style="font-weight:bold; color:${b.busId === 'ANB-1042' ? '#38BDF8' : '#FBBF24'};">${b.etaMinutes} MINS</td>
+            <td><span class="${isDelayed ? 'status-pill-yellow' : 'status-pill-green'}">● ${b.status}</span></td>
+          </tr>
+        `;
+
+        if (b.lat && b.lng) {
+          if (!busMarkers[b.busId]) {
+            const icon = L.divIcon({
+              html: `<div style="background:${b.busId === 'ANB-1042' ? '#0284C7' : '#D97706'}; color:white; font-size:10px; font-weight:bold; padding:4px 8px; border-radius:12px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.5);">🚍 ${b.busId}</div>`,
+              iconSize: [80, 25]
+            });
+            busMarkers[b.busId] = L.marker([b.lat, b.lng], { icon }).addTo(map);
+          } else {
+            busMarkers[b.busId].setLatLng([b.lat, b.lng]);
+          }
+        }
+      });
+    }
+
+    function broadcastRouteDelay() {
+      const line = document.getElementById('route-select').value;
+      const cause = document.getElementById('cause-select').value;
+
+      fetch('http://localhost:5000/api/v1/dispatch/route-delay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ line: line, delayMinutes: selectedDelayMinutes, cause: cause })
+      })
+      .then(r => r.json())
+      .then(() => {
+        alert(`🚨 BROADCAST SENT!\nRoute: ${line}\nDelay: +${selectedDelayMinutes}m\nPassengers will see an instant delay notice on their phones!`);
+      });
+    }
+
+    function clearDelays() {
+      fetch('http://localhost:5000/api/v1/dispatch/clear-delay', { method: 'POST' })
+        .then(() => alert('All route delays cleared! Normal schedule restored.'));
+    }
+
+    socket.on('fleet_full_state', (fleet) => renderFleet(fleet));
+    socket.on('transactions_state', (txList) => renderTransactions(txList));
+
+    socket.on('stats_update', (stats) => {
+      document.getElementById('kpi-commuters').innerText = `${stats.activeCommuters} Online`;
+      document.getElementById('kpi-revenue').innerText = `${stats.totalFaresCollectedETB.toFixed(2)} ETB`;
+      document.getElementById('kpi-latency').innerText = `${stats.networkLatencyMs} ms`;
+    });
+
+    socket.on('live_ticket_sale', (tx) => {
+      const tbody = document.getElementById('tx-table-body');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:bold; color:#38BDF8;">${tx.txId}</td>
+        <td style="font-weight:bold; color:#F8FAFC;">${tx.passenger}</td>
+        <td><span class="provider-telebirr">Telebirr</span></td>
+        <td style="font-weight:bold; color:#10B981;">${tx.amount}</td>
+        <td>${tx.busId}</td>
+        <td style="color:#94A3B8;">${tx.time}</td>
+      `;
+      tbody.insertBefore(tr, tbody.firstChild);
+    });
+
+    socket.on('telemetry_update', (bus) => {
+      if (busMarkers[bus.busId]) {
+        busMarkers[bus.busId].setLatLng([bus.lat, bus.lng]);
+      }
+    });
+  </script>
+</body>
+</html>

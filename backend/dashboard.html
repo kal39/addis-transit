@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -228,21 +228,31 @@
     const busMarkers = {};
     const socket = io('http://localhost:5000');
 
+    function buildTxRow(tx) {
+      const tr = document.createElement('tr');
+      const riders = tx.passengerCount || 1;
+      const riderBadge = riders > 1
+        ? `<span style="background:#0284C7; color:white; padding:1px 6px; border-radius:8px; font-size:9px; margin-left:6px;">${riders} Riders</span>`
+        : '';
+      const subLine = [tx.account, tx.station].filter(Boolean).join(' • ');
+      tr.innerHTML = `
+        <td style="font-weight:bold; color:#38BDF8; font-family:monospace;">${tx.txId}</td>
+        <td>
+          <div style="font-weight:bold; color:#F8FAFC;">${tx.passenger}${riderBadge}</div>
+          <div style="font-size:9.5px; color:#94A3B8; margin-top:2px;">${subLine}</div>
+        </td>
+        <td><span class="provider-telebirr">Telebirr</span></td>
+        <td style="font-weight:bold; color:#10B981;">${tx.amount}</td>
+        <td>${tx.busId}</td>
+        <td style="color:#94A3B8;">${tx.time}</td>
+      `;
+      return tr;
+    }
+
     function renderTransactions(txList) {
       const tbody = document.getElementById('tx-table-body');
       tbody.innerHTML = '';
-      txList.forEach(tx => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td style="font-weight:bold; color:#38BDF8;">${tx.txId}</td>
-          <td style="font-weight:bold; color:#F8FAFC;">${tx.passenger}</td>
-          <td><span class="provider-telebirr">Telebirr</span></td>
-          <td style="font-weight:bold; color:#10B981;">${tx.amount}</td>
-          <td>${tx.busId}</td>
-          <td style="color:#94A3B8;">${tx.time}</td>
-        `;
-        tbody.appendChild(tr);
-      });
+      txList.forEach(tx => tbody.appendChild(buildTxRow(tx)));
     }
 
     function renderFleet(fleet) {
@@ -310,16 +320,7 @@
 
     socket.on('live_ticket_sale', (tx) => {
       const tbody = document.getElementById('tx-table-body');
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td style="font-weight:bold; color:#38BDF8;">${tx.txId}</td>
-        <td style="font-weight:bold; color:#F8FAFC;">${tx.passenger}</td>
-        <td><span class="provider-telebirr">Telebirr</span></td>
-        <td style="font-weight:bold; color:#10B981;">${tx.amount}</td>
-        <td>${tx.busId}</td>
-        <td style="color:#94A3B8;">${tx.time}</td>
-      `;
-      tbody.insertBefore(tr, tbody.firstChild);
+      tbody.insertBefore(buildTxRow(tx), tbody.firstChild);
     });
 
     socket.on('telemetry_update', (bus) => {
