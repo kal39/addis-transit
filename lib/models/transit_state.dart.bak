@@ -77,7 +77,7 @@ class TransitState extends ChangeNotifier {
         return demoOtpCode;
       }
       final err = jsonDecode(res.body);
-      lastAuthError = err['error']?.toString() ?? "Could not send OTP";
+      lastAuthError = err['error']?.toString() ?? (isAmharic ? "OTP መላክ አልተቻለም" : "Could not send OTP");
     } catch (_) {
       // Offline fallback for demo continuity
       demoOtpCode = "4829";
@@ -139,7 +139,7 @@ class TransitState extends ChangeNotifier {
         return true;
       }
       final err = jsonDecode(res.body);
-      lastAuthError = err['error']?.toString() ?? "OTP verification failed";
+      lastAuthError = err['error']?.toString() ?? (isAmharic ? "የOTP ማረጋገጫ አልተሳካም" : "OTP verification failed");
       notifyListeners();
       return false;
     } catch (_) {
@@ -153,7 +153,7 @@ class TransitState extends ChangeNotifier {
         notifyListeners();
         return true;
       }
-      lastAuthError = "Server unreachable & OTP did not match";
+      lastAuthError = isAmharic ? "ሰርቨሩን ማግኘት አልተቻለም ወይም OTP ትክክል አይደለም" : "Server unreachable & OTP did not match";
       notifyListeners();
       return false;
     }
@@ -244,14 +244,14 @@ class TransitState extends ChangeNotifier {
   int get etaMinutes => isBus1Selected ? bus1Eta : bus2Eta;
   double get speedKmh => isBus1Selected ? bus1Speed : bus2Speed;
   List<String> get activePassedList => isBus1Selected ? bus1PassedList : bus2PassedList;
-  String get activePassedText => activePassedList.isEmpty ? "Starting at Megenagna Terminal" : activePassedList.join(" ➔ ");
+  String get activePassedText => activePassedList.isEmpty ? (isAmharic ? "ከመገናኛ ተርሚናል እየተነሳ ነው" : "Starting at Megenagna Terminal") : activePassedList.join(" ➔ ");
   String get activeApproachingText {
     final base = isBus1Selected ? bus1ApproachingText : bus2ApproachingText;
     final distM = isBus1Selected ? bus1DistanceToNextM : bus2DistanceToNextM;
     return distM != null ? "$base (${distM}m)" : base;
   }
   List<String> get activeUpcomingList => isBus1Selected ? bus1UpcomingList : bus2UpcomingList;
-  String get activeUpcomingText => activeUpcomingList.isEmpty ? "Arriving at Mexico Square Terminal" : activeUpcomingList.join(" ➔ ");
+  String get activeUpcomingText => activeUpcomingList.isEmpty ? (isAmharic ? "ወደ ሜክሲኮ አደባባይ ተርሚናል ደርሷል" : "Arriving at Mexico Square Terminal") : activeUpcomingList.join(" ➔ ");
   Map<String, dynamic>? get activeShelterNotice => isBus1Selected ? bus1ShelterNotice : bus2ShelterNotice;
 
   List<Map<String, dynamic>> get activeRouteShelters {
@@ -427,7 +427,7 @@ class TransitState extends ChangeNotifier {
       );
       if (res.statusCode == 401) {
         final err = jsonDecode(res.body);
-        lastPaymentError = err['error']?.toString() ?? "Invalid Payment PIN";
+        lastPaymentError = isAmharic ? "የክፍያ PIN ትክክል አይደለም" : (err['error']?.toString() ?? "Invalid Payment PIN");
         return null;
       }
       if (res.statusCode == 200) {

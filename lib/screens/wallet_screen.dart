@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/transit_state.dart';
+import 'qr_boarding_scanner.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -16,7 +17,6 @@ class _WalletScreenState extends State<WalletScreen> {
   final TextEditingController _pinController = TextEditingController();
   String _selectedSim = "SIM 1 (Ethio Telecom)";
   bool _otpSent = false;
-  int _selectedRiders = 1;
 
   @override
   void dispose() {
@@ -48,82 +48,6 @@ class _WalletScreenState extends State<WalletScreen> {
       _pinController.clear();
       setState(() => _otpSent = false);
     }
-  }
-
-  Future<void> _promptPinAndPay(TransitState state, bool isAm) async {
-    final TextEditingController payPinCtrl = TextEditingController();
-    String? dialogError;
-
-    await showDialog(
-      context: context,
-      builder: (dialogCtx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: Text(
-            isAm ? "ባለ 4 አሃዝ የክፍያ PIN ያስገቡ" : "Enter 4-Digit Payment PIN",
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                isAm
-                    ? "${(_selectedRiders * 5.00).toStringAsFixed(2)} ብር • $_selectedRiders ተሳፋሪ • ${state.selectedSimSlot}"
-                    : "${(_selectedRiders * 5.00).toStringAsFixed(2)} ETB • $_selectedRiders ${_selectedRiders == 1 ? 'Rider' : 'Riders'} • ${state.selectedSimSlot}",
-                style: const TextStyle(fontSize: 11.5, color: Color(0xFF0284C7), fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: payPinCtrl,
-                obscureText: true,
-                maxLength: 4,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: isAm ? "ባለ 4 አሃዝ PIN" : "4-Digit PIN",
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              ),
-              if (dialogError != null)
-                Text(dialogError!, style: const TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.bold)),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(isAm ? "ሰርዝ" : "Cancel")),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F223A)),
-              onPressed: () async {
-                final receipt = await state.scanAndPayOnboard(
-                  state.selectedBusId,
-                  state.nearestServingStopName,
-                  passengerCount: _selectedRiders,
-                  pin: payPinCtrl.text,
-                );
-                if (receipt != null) {
-                  if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          isAm
-                              ? "ክፍያ ተረጋግጧል፡ ${receipt.txId} (${receipt.passengerCount} ተሳፋሪ • ${receipt.amount.toStringAsFixed(2)} ብር)"
-                              : "Confirmed ${receipt.txId} (${receipt.passengerCount} rider(s) • ${receipt.amount.toStringAsFixed(2)} ETB)",
-                        ),
-                      ),
-                    );
-                  }
-                } else {
-                  setDialogState(() => dialogError = state.lastPaymentError ?? (isAm ? "ክፍያው አልተሳካም" : "Payment failed"));
-                }
-              },
-              child: Text(isAm ? "አረጋግጥና ክፈል" : "Confirm & Pay", style: const TextStyle(color: Colors.white)),
-            ),
-          ],
-        ),
-      ),
-    );
-    payPinCtrl.dispose();
   }
 
   @override
@@ -217,76 +141,46 @@ class _WalletScreenState extends State<WalletScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFF0284C7), width: 1.4),
-                    boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isAm ? "አብረው የሚሳፈሩ ተሳፋሪዎች ብዛት (1 ትኬት • በአንድ በር)" : "Riders Boarding Together (1 Pass • Same Door)",
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [1, 2, 3, 4].map((count) {
-                          final active = _selectedRiders == count;
-                          return Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 3),
-                              child: ChoiceChip(
-                                label: Center(
-                                  child: Text(isAm ? "$count ተሳፋሪ" : "$count ${count == 1 ? 'Rider' : 'Riders'}"),
-                                ),
-                                selected: active,
-                                selectedColor: const Color(0xFF0284C7),
-                                labelStyle: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: active ? Colors.white : const Color(0xFF0F223A),
-                                ),
-                                onSelected: (_) => setState(() => _selectedRiders = count),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 12),
-                      InkWell(
-                        onTap: () => _promptPinAndPay(state, isAm),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(12)),
-                              child: const Icon(Icons.lock_person, color: Color(0xFF0284C7), size: 26),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(isAm ? "በPIN አረጋግጠው ይክፈሉ" : "Pay with 4-Digit PIN", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A))),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    isAm
-                                        ? "${(_selectedRiders * 5.00).toStringAsFixed(2)} ብር • $_selectedRiders ተሳፋሪ • ቀጥታ ይመዘገባል"
-                                        : "${(_selectedRiders * 5.00).toStringAsFixed(2)} ETB • $_selectedRiders ${_selectedRiders == 1 ? 'Passenger' : 'Passengers'} • Syncs Live",
-                                    style: const TextStyle(fontSize: 11, color: Color(0xFF0284C7), fontWeight: FontWeight.w700),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF0284C7)),
-                          ],
+                // MANDATORY BUS DOOR QR SCAN LAUNCHER (NO BYPASS)
+                InkWell(
+                  onTap: () => openMandatoryQrBoardingFlow(context, state, isAm),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFF0284C7), width: 1.5),
+                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(12)),
+                          child: const Icon(Icons.qr_code_scanner, color: Color(0xFF0284C7), size: 28),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isAm ? "በአውቶቡስ በር QR ኮድ ቃኝተው ይክፈሉ" : "Scan Bus Door QR to Board & Pay",
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF0F223A)),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                isAm
+                                    ? "የአውቶቡሱን በር QR መቃኘት ግዴታ ነው • 5.00 ብር/ተሳፋሪ"
+                                    : "Mandatory Bus QR verification • 5.00 ETB/Rider • PIN protected",
+                                style: const TextStyle(fontSize: 11, color: Color(0xFF0284C7), fontWeight: FontWeight.w700),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF0284C7)),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 22),
@@ -466,67 +360,71 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Widget _buildReceiptCard(BuildContext context, TransitReceipt receipt, bool isAm) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(10)),
-                  child: const Icon(Icons.receipt_long, color: Color(0xFFEA580C), size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isAm
-                            ? "${receipt.line} (${receipt.passengerCount} ተሳፋሪ)"
-                            : "${receipt.line} (${receipt.passengerCount} ${receipt.passengerCount == 1 ? 'Rider' : 'Riders'})",
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F223A)),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        isAm ? "${receipt.boardingStop} ➔ ሜክሲኮ" : "${receipt.boardingStop} ➔ Mexico",
-                        style: const TextStyle(fontSize: 10.5, color: Colors.grey),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text("${receipt.txId} • ${receipt.passengerName} • ${receipt.time}", style: const TextStyle(fontSize: 9.5, color: Colors.grey, fontFamily: 'monospace'), overflow: TextOverflow.ellipsis),
-                    ],
+    return InkWell(
+      onTap: () => showOfficialBoardingPassDialog(context, receipt, isAm),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(10)),
+                    child: const Icon(Icons.qr_code_2, color: Color(0xFFEA580C), size: 22),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isAm
+                              ? "${receipt.line} (${receipt.passengerCount} ተሳፋሪ)"
+                              : "${receipt.line} (${receipt.passengerCount} ${receipt.passengerCount == 1 ? 'Rider' : 'Riders'})",
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F223A)),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isAm ? "${receipt.boardingStop} ➔ ሜክሲኮ" : "${receipt.boardingStop} ➔ Mexico",
+                          style: const TextStyle(fontSize: 10.5, color: Colors.grey),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text("${receipt.txId} • ${receipt.passengerName} • ${receipt.time}", style: const TextStyle(fontSize: 9.5, color: Colors.grey, fontFamily: 'monospace'), overflow: TextOverflow.ellipsis),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  isAm ? "-${receipt.amount.toStringAsFixed(2)} ብር" : "-${receipt.amount.toStringAsFixed(2)} ETB",
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.redAccent),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(4)),
+                  child: Text(isAm ? "ተረጋግጧል" : "VALIDATED", style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.green)),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                isAm ? "-${receipt.amount.toStringAsFixed(2)} ብር" : "-${receipt.amount.toStringAsFixed(2)} ETB",
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.redAccent),
-              ),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(4)),
-                child: Text(isAm ? "ተረጋግጧል" : "VALIDATED", style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.green)),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,10 +1,31 @@
 const express = require('express');
 const cors = require('cors');
 const http = require('http');
+const https = require('https');
 const { Server } = require('socket.io');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const QRCode = require('qrcode');
+
+// Lightweight .env loader (zero external dependencies)
+function loadDotEnv() {
+  const envPath = path.resolve(__dirname, '.env');
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const idx = trimmed.indexOf('=');
+    if (idx <= 0) continue;
+    const key = trimmed.slice(0, idx).trim();
+    const val = trimmed.slice(idx + 1).trim();
+    if (key && !(key in process.env)) {
+      process.env[key] = val;
+    }
+  }
+}
+loadDotEnv();
 
 const app = express();
 app.use(cors());
@@ -215,20 +236,110 @@ function hashPin(phone, pin) {
   return crypto.createHash('sha256').update(`${normalizePhone(phone)}::${String(pin)}`).digest('hex');
 }
 
+function httpsJsonRequest(urlString, method, headers, bodyObj) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(urlString);
+    const payload = bodyObj ? JSON.stringify(bodyObj) : null;
+    const req = https.request(
+      {
+        hostname: parsed.hostname,
+        path: parsed.pathname + parsed.search,
+        method,
+        headers: {
+          ...headers,
+          ...(payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {})
+        },
+        timeout: 15000
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (c) => (data += c));
+        res.on('end', () => {
+          try {
+            resolve({ status: res.statusCode, json: JSON.parse(data || '{}') });
+          } catch (e) {
+            resolve({ status: res.statusCode, json: { raw: data } });
+          }
+        });
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error('External gateway timeout')));
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
+async function sendAfroMessageOtp(phone, otp) {
+  const token = process.env.AFROMESSAGE_TOKEN;
+  if (!token) return { sentLive: false };
+
+  const body = {
+    to: phone,
+    message: `Your Anbessa Transit verification OTP is ${otp}. Do not share this code.`,
+    ...(process.env.AFROMESSAGE_IDENTIFIER_ID ? { from: process.env.AFROMESSAGE_IDENTIFIER_ID } : {}),
+    ...(process.env.AFROMESSAGE_SENDER ? { sender: process.env.AFROMESSAGE_SENDER } : {})
+  };
+
+  const result = await httpsJsonRequest(
+    'https://api.afromessage.com/api/send',
+    'POST',
+    { Authorization: `Bearer ${token}` },
+    body
+  );
+  if (result.status >= 200 && result.status < 300) {
+    return { sentLive: true, provider: 'AfroMessage' };
+  }
+  throw new Error(result.json?.message || `AfroMessage HTTP ${result.status}`);
+}
+
 let db = loadDB();
 let liveStats = { activeCommuters: 1, totalFaresCollectedETB: 125.00, networkLatencyMs: 24.5 };
 const pendingOtps = new Map();
 
-app.post('/api/v1/auth/request-otp', (req, res) => {
+function checkDoubleSignIn(phone, deviceId) {
+  const existingByPhone = db.passengers.find((p) => p.phone === phone && p.activeSessionToken);
+  if (existingByPhone) {
+    return 'Double sign-in denied: this phone number is already signed in. Please sign out first.';
+  }
+  if (deviceId) {
+    const existingByDevice = db.passengers.find((p) => p.activeDeviceId === deviceId && p.activeSessionToken);
+    if (existingByDevice) {
+      return `Double sign-in denied: ${existingByDevice.name} is currently signed in on this device. Please sign out first.`;
+    }
+  }
+  return null;
+}
+
+app.post('/api/v1/auth/request-otp', async (req, res) => {
   const phone = normalizePhone(req.body.phone);
   const simSlot = req.body.simSlot || 'SIM 1';
+  const deviceId = req.body.deviceId ? String(req.body.deviceId) : null;
+
   if (phone.length < 9) {
     return res.status(400).json({ error: 'Enter a valid Ethiopian mobile number' });
   }
+
+  const lockError = checkDoubleSignIn(phone, deviceId);
+  if (lockError) {
+    return res.status(409).json({ error: lockError });
+  }
+
   const otp = String(Math.floor(1000 + Math.random() * 9000));
   pendingOtps.set(phone, { otp, expiresAt: Date.now() + 5 * 60 * 1000 });
-  console.log(`[OTP] ${phone} (${simSlot}) -> Verification Code: ${otp}`);
-  res.json({ status: 'OTP_SENT', phone, simSlot, demoOtp: otp });
+
+  try {
+    const smsRes = await sendAfroMessageOtp(phone, otp);
+    if (smsRes.sentLive) {
+      console.log(`[SMS-LIVE] Sent OTP via ${smsRes.provider} to ${phone} (${simSlot})`);
+      return res.json({ status: 'OTP_SENT_SMS', smsMode: 'live', phone, simSlot });
+    }
+  } catch (err) {
+    console.warn('[SMS-WARN] AfroMessage failed, falling back to console/demo:', err.message);
+  }
+
+  console.log(`[OTP-DEMO] ${phone} (${simSlot}) -> Verification Code: ${otp}`);
+  res.json({ status: 'OTP_SENT', smsMode: 'demo', phone, simSlot, demoOtp: otp });
 });
 
 app.post('/api/v1/auth/register', (req, res) => {
@@ -237,12 +348,18 @@ app.post('/api/v1/auth/register', (req, res) => {
   const simSlot = String(req.body.simSlot || 'SIM 1');
   const otp = String(req.body.otp || '').trim();
   const pin = String(req.body.pin || '').trim();
+  const deviceId = req.body.deviceId ? String(req.body.deviceId) : `DEV-${Date.now()}`;
 
   if (name.length < 2 || phone.length < 9) {
     return res.status(400).json({ error: 'Full name and valid phone number are required' });
   }
   if (!/^\d{4}$/.test(pin)) {
     return res.status(400).json({ error: 'Payment PIN must be exactly 4 digits' });
+  }
+
+  const lockError = checkDoubleSignIn(phone, deviceId);
+  if (lockError) {
+    return res.status(409).json({ error: lockError });
   }
 
   const record = pendingOtps.get(phone);
@@ -252,11 +369,15 @@ app.post('/api/v1/auth/register', (req, res) => {
   pendingOtps.delete(phone);
 
   const pinHash = hashPin(phone, pin);
+  const sessionToken = crypto.randomBytes(24).toString('hex');
   let passenger = db.passengers.find((p) => p.phone === phone);
   if (passenger) {
     passenger.name = name;
     passenger.simSlot = simSlot;
     passenger.pinHash = pinHash;
+    passenger.activeSessionToken = sessionToken;
+    passenger.activeDeviceId = deviceId;
+    passenger.lastSignedInAt = new Date().toISOString();
   } else {
     passenger = {
       id: `USR-${Date.now().toString().slice(-5)}`,
@@ -265,15 +386,137 @@ app.post('/api/v1/auth/register', (req, res) => {
       maskedPhone: maskPhone(phone),
       simSlot,
       pinHash,
-      verifiedAt: new Date().toISOString()
+      activeSessionToken: sessionToken,
+      activeDeviceId: deviceId,
+      verifiedAt: new Date().toISOString(),
+      lastSignedInAt: new Date().toISOString()
     };
     db.passengers.push(passenger);
   }
   saveDB(db);
   res.json({
     status: 'VERIFIED',
-    passenger: { id: passenger.id, name: passenger.name, phone: passenger.phone, maskedPhone: passenger.maskedPhone, simSlot: passenger.simSlot }
+    sessionToken,
+    passenger: {
+      id: passenger.id,
+      name: passenger.name,
+      phone: passenger.phone,
+      maskedPhone: passenger.maskedPhone,
+      simSlot: passenger.simSlot
+    }
   });
+});
+
+app.get('/api/v1/auth/session', (req, res) => {
+  const phone = normalizePhone(req.query.phone);
+  const token = String(req.query.token || '');
+  const p = db.passengers.find((u) => u.phone === phone && u.activeSessionToken && u.activeSessionToken === token);
+  if (!p) return res.status(401).json({ active: false });
+  res.json({ active: true, passenger: { name: p.name, phone: p.phone, simSlot: p.simSlot } });
+});
+
+app.post('/api/v1/auth/logout', (req, res) => {
+  const phone = normalizePhone(req.body.phone);
+  const token = String(req.body.sessionToken || '');
+  const deviceId = req.body.deviceId ? String(req.body.deviceId) : null;
+
+  let cleared = 0;
+  for (const p of db.passengers) {
+    if ((phone && p.phone === phone) || (token && p.activeSessionToken === token) || (deviceId && p.activeDeviceId === deviceId)) {
+      p.activeSessionToken = null;
+      p.activeDeviceId = null;
+      cleared++;
+    }
+  }
+  saveDB(db);
+  res.json({ status: 'LOGGED_OUT', cleared });
+});
+
+app.post('/api/v1/fare/chapa/init', async (req, res) => {
+  const secret = process.env.CHAPA_SECRET_KEY;
+  if (!secret) {
+    return res.status(501).json({
+      error: 'Chapa Sandbox key not configured yet. Add CHAPA_SECRET_KEY to backend/.env or use your 4-digit PIN wallet.'
+    });
+  }
+  const { amount, passengerName, passengerPhone, busId, boardingStop, passengerCount } = req.body;
+  const riders = Math.max(1, Math.min(4, parseInt(passengerCount, 10) || 1));
+  const total = Number.isFinite(parseFloat(amount)) ? parseFloat(amount) : riders * 5.00;
+  const txRef = `CHAPA-ANB-${Date.now()}`;
+  const base = process.env.PUBLIC_BASE_URL || 'http://localhost:5000';
+
+  try {
+    const resp = await httpsJsonRequest(
+      'https://api.chapa.co/v1/transaction/initialize',
+      'POST',
+      { Authorization: `Bearer ${secret}` },
+      {
+        amount: total.toFixed(2),
+        currency: 'ETB',
+        phone_number: normalizePhone(passengerPhone),
+        first_name: (passengerName || 'Commuter').split(' ')[0],
+        last_name: (passengerName || 'Anbessa').split(' ').slice(1).join(' ') || 'Rider',
+        tx_ref: txRef,
+        callback_url: `${base}/api/v1/fare/chapa/verify/${txRef}?busId=${encodeURIComponent(busId || 'ANB-1042')}&boardingStop=${encodeURIComponent(boardingStop || 'Megenagna Terminal')}&riders=${riders}&name=${encodeURIComponent(passengerName || 'Commuter')}&phone=${encodeURIComponent(passengerPhone || '')}`
+      }
+    );
+    if (resp.status >= 200 && resp.status < 300 && resp.json?.data?.checkout_url) {
+      return res.json({ status: 'CHAPA_READY', txRef, checkoutUrl: resp.json.data.checkout_url });
+    }
+    return res.status(400).json({ error: resp.json?.message || 'Chapa initialization failed' });
+  } catch (err) {
+    return res.status(502).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/fare/chapa/verify/:txRef', async (req, res) => {
+  const secret = process.env.CHAPA_SECRET_KEY;
+  if (!secret) return res.status(501).json({ error: 'CHAPA_SECRET_KEY missing' });
+  const { txRef } = req.params;
+  try {
+    const resp = await httpsJsonRequest(
+      `https://api.chapa.co/v1/transaction/verify/${encodeURIComponent(txRef)}`,
+      'GET',
+      { Authorization: `Bearer ${secret}` }
+    );
+    if (resp.json?.status === 'success' && resp.json?.data?.status === 'success') {
+      const amt = parseFloat(resp.json.data.amount) || 5.0;
+      liveStats.totalFaresCollectedETB += amt;
+      const tx = {
+        txId: txRef,
+        passenger: req.query.name || 'Chapa Telebirr Rider',
+        provider: 'Telebirr (Chapa)',
+        account: maskPhone(req.query.phone || ''),
+        passengerCount: parseInt(req.query.riders, 10) || 1,
+        amount: `${amt.toFixed(2)} ETB`,
+        busId: req.query.busId || 'ANB-1042',
+        line: req.query.busId === 'ANB-1088' ? 'Line 4B Anbessa Local' : 'Line 4 Anbessa Express',
+        station: req.query.boardingStop || 'Megenagna Terminal',
+        status: 'VALIDATED',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+      db.transactions.unshift(tx);
+      saveDB(db);
+      io.emit('live_ticket_sale', tx);
+      io.emit('stats_update', liveStats);
+      return res.json({ status: 'VERIFIED', tx });
+    }
+    return res.status(400).json({ status: 'PENDING_OR_FAILED', details: resp.json });
+  } catch (err) {
+    return res.status(502).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/bus-qr/:busId', async (req, res) => {
+  const busId = String(req.params.busId || 'ANB-1042').toUpperCase();
+  const payload = `ANBESSA-BUS:${busId}`;
+  try {
+    const svg = await QRCode.toString(payload, { type: 'svg', margin: 1, width: 170 });
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.send(svg);
+  } catch (err) {
+    res.status(500).send('QR generation error');
+  }
 });
 
 app.get('/api/v1/shelters', (req, res) => {
@@ -374,6 +617,7 @@ app.post('/api/v1/fare/pay', (req, res) => {
     passengerPhone,
     passengerCount,
     simSlot,
+    sessionToken,
     pin,
     txId
   } = req.body;
@@ -385,8 +629,13 @@ app.post('/api/v1/fare/pay', (req, res) => {
   }
 
   const registered = db.passengers.find((p) => p.phone === cleanPhone);
-  if (registered && registered.pinHash !== hashPin(cleanPhone, cleanPin)) {
-    return res.status(401).json({ error: 'Incorrect 4-digit Payment PIN' });
+  if (registered) {
+    if (registered.activeSessionToken && sessionToken && registered.activeSessionToken !== sessionToken) {
+      return res.status(401).json({ error: 'Session mismatch. Please sign out and sign in again.' });
+    }
+    if (registered.pinHash !== hashPin(cleanPhone, cleanPin)) {
+      return res.status(401).json({ error: 'Incorrect 4-digit Payment PIN' });
+    }
   }
 
   const riders = Math.max(1, Math.min(5, parseInt(passengerCount, 10) || 1));
@@ -450,5 +699,6 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(` Anbessa Corridor Operations Hub Online on Port ${PORT} `);
   console.log(` Dashboard: http://localhost:5000/dashboard           `);
   console.log(` Shelters API: http://localhost:5000/api/v1/shelters  `);
+  console.log(` SMS Mode: ${process.env.AFROMESSAGE_TOKEN ? 'LIVE (AfroMessage)' : 'DEMO (configure backend/.env)'}`);
   console.log(`=======================================================`);
 });
