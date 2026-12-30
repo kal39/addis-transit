@@ -6,8 +6,8 @@ const { Server } = require('socket.io');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const QRCode = require('qrcode');
 
-// Lightweight .env loader (zero external dependencies)
 function loadDotEnv() {
   const envPath = path.resolve(__dirname, '.env');
   if (!fs.existsSync(envPath)) return;
@@ -26,6 +26,11 @@ function loadDotEnv() {
 }
 loadDotEnv();
 
+const ENFORCE_GPS_PROXIMITY = String(process.env.ENFORCE_GPS_PROXIMITY || 'false').toLowerCase() === 'true';
+const OPERATOR_USER = process.env.OPERATOR_USER || 'admin';
+const OPERATOR_PASS = process.env.OPERATOR_PASS || 'anbessa2026';
+const TELEMETRY_DEVICE_KEY = process.env.TELEMETRY_DEVICE_KEY || '';
+
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -37,35 +42,35 @@ const dbFilePath = path.resolve(__dirname, 'database.json');
 const customSheltersPath = path.resolve(__dirname, 'authorized_shelters.json');
 
 const localLandmarks = [
-  { name: "AAU 5 Kilo Campus", amharic: "አምስት ኪሎ ቴክኖሎጂ ግቢ", area: "Arada, Addis Ababa", lat: 9.0440, lng: 38.7615 },
-  { name: "Arat Kilo (4 Kilo)", amharic: "አራት ኪሎ", area: "Arada, Addis Ababa", lat: 9.0328, lng: 38.7630 },
-  { name: "AAU 6 Kilo (Main Campus)", amharic: "ስድስት ኪሎ ዩኒቨርሲቲ", area: "Yeka, Addis Ababa", lat: 9.0485, lng: 38.7625 },
-  { name: "Shola Gebeya (Market Hub)", amharic: "ሾላ ገበያ", area: "Yeka, Addis Ababa", lat: 9.0225, lng: 38.8020 },
-  { name: "Megenagna Terminal", amharic: "መገናኛ ተርሚናል", area: "Bole, Addis Ababa", lat: 9.0197, lng: 38.7989 },
-  { name: "Zefmesh Grand Mall", amharic: "ዘፍመሽ ግራንድ ሞል", area: "Megenagna", lat: 9.0202, lng: 38.7995 },
-  { name: "Signal Area (22 Entrance)", amharic: "ሲግናል አካባቢ", area: "Yeka, Addis Ababa", lat: 9.0185, lng: 38.7915 },
-  { name: "Lem Hotel Area", amharic: "ሌም ሆቴል", area: "22 Area", lat: 9.0172, lng: 38.7920 },
-  { name: "Haya Hulet (22 Mazoria)", amharic: "22 ማዞሪያ (ጎላጉል)", area: "Yeka, Addis Ababa", lat: 9.0155, lng: 38.7820 },
-  { name: "Golagul Tower", amharic: "ጎላጉል ታወር", area: "22 Mazoria", lat: 9.0155, lng: 38.7830 },
-  { name: "St. Urael Church", amharic: "ቅዱስ ኡራኤል", area: "Kirkos, Addis Ababa", lat: 9.0162, lng: 38.7775 },
-  { name: "Bambis Supermarket", amharic: "ባምቢስ ሱፐርማርኬት", area: "Kirkos, Addis Ababa", lat: 9.0130, lng: 38.7710 },
-  { name: "Kazanchis Commercial Hub", amharic: "ካዛንቺስ ንግድ ማዕከል", area: "Kirkos, Addis Ababa", lat: 9.0142, lng: 38.7700 },
-  { name: "UNECA (Africa Hall)", amharic: "የተመድ አፍሪካ ኢኮኖሚክ ኮሚሽን", area: "Kazanchis", lat: 9.0145, lng: 38.7670 },
-  { name: "Addis Ababa Stadium", amharic: "ስታዲየም ጌት 3", area: "Kirkos, Addis Ababa", lat: 9.0105, lng: 38.7578 },
-  { name: "Meskel Square Plaza", amharic: "መስቀል አደባባይ", area: "Central Hub", lat: 9.0100, lng: 38.7600 },
-  { name: "Mexico Square Terminal", amharic: "ሜክሲኮ ተርሚናል", area: "Kirkos, Addis Ababa", lat: 9.0108, lng: 38.7444 }
+  { name: "AAU 5 Kilo Campus", amharic: "አምስት ኪሎ ቴክኖሎጂ ግቢ", oromo: "Kaampaasii Tekinoloojii 5 Kiiloo AAU", area: "Arada, Addis Ababa", lat: 9.0440, lng: 38.7615 },
+  { name: "Arat Kilo (4 Kilo)", amharic: "አራት ኪሎ", oromo: "4 Kiiloo", area: "Arada, Addis Ababa", lat: 9.0328, lng: 38.7630 },
+  { name: "AAU 6 Kilo (Main Campus)", amharic: "ስድስት ኪሎ ዩኒቨርሲቲ", oromo: "Kaampaasii Guddaa 6 Kiiloo AAU", area: "Yeka, Addis Ababa", lat: 9.0485, lng: 38.7625 },
+  { name: "Shola Gebeya (Market Hub)", amharic: "ሾላ ገበያ", oromo: "Gabaa Shoolaa", area: "Yeka, Addis Ababa", lat: 9.0225, lng: 38.8020 },
+  { name: "Megenagna Terminal", amharic: "መገናኛ ተርሚናል", oromo: "Buufata Maganaanyaa", area: "Bole, Addis Ababa", lat: 9.0197, lng: 38.7989 },
+  { name: "Zefmesh Grand Mall", amharic: "ዘፍመሽ ግራንድ ሞል", oromo: "Zefmesh Giraand Mool", area: "Megenagna", lat: 9.0202, lng: 38.7995 },
+  { name: "Signal Area (22 Entrance)", amharic: "ሲግናል አካባቢ", oromo: "Naannoo Siignaalii", area: "Yeka, Addis Ababa", lat: 9.0185, lng: 38.7915 },
+  { name: "Lem Hotel Area", amharic: "ሌም ሆቴል", oromo: "Naannoo Hoteela Leem", area: "22 Area", lat: 9.0172, lng: 38.7920 },
+  { name: "Haya Hulet (22 Mazoria)", amharic: "22 ማዞሪያ (ጎላጉል)", oromo: "22 Maazooriyaa", area: "Yeka, Addis Ababa", lat: 9.0155, lng: 38.7820 },
+  { name: "Golagul Tower", amharic: "ጎላጉል ታወር", oromo: "Gamoo Golaagul", area: "22 Mazoria", lat: 9.0155, lng: 38.7830 },
+  { name: "St. Urael Church", amharic: "ቅዱስ ኡራኤል", oromo: "Qiddus Uraa'el", area: "Kirkos, Addis Ababa", lat: 9.0162, lng: 38.7775 },
+  { name: "Bambis Supermarket", amharic: "ባምቢስ ሱፐርማርኬት", oromo: "Suupparmaarkeetii Baambis", area: "Kirkos, Addis Ababa", lat: 9.0130, lng: 38.7710 },
+  { name: "Kazanchis Commercial Hub", amharic: "ካዛንቺስ ንግድ ማዕከል", oromo: "Giddugala Daldalaa Kaazaanchiis", area: "Kirkos, Addis Ababa", lat: 9.0142, lng: 38.7700 },
+  { name: "UNECA (Africa Hall)", amharic: "የተመድ አፍሪካ ኢኮኖሚክ ኮሚሽን", oromo: "UNECA (Galma Afrikaa)", area: "Kazanchis", lat: 9.0145, lng: 38.7670 },
+  { name: "Addis Ababa Stadium", amharic: "ስታዲየም ጌት 3", oromo: "Istaadiyeemii Finfinnee", area: "Kirkos, Addis Ababa", lat: 9.0105, lng: 38.7578 },
+  { name: "Meskel Square Plaza", amharic: "መስቀል አደባባይ", oromo: "Addabaabayii Masqalaa", area: "Central Hub", lat: 9.0100, lng: 38.7600 },
+  { name: "Mexico Square Terminal", amharic: "ሜክሲኮ ተርሚናል", oromo: "Buufata Meeksikoo", area: "Kirkos, Addis Ababa", lat: 9.0108, lng: 38.7444 }
 ];
 
 const defaultAuthorizedShelters = [
-  { id: "SH_01", name: "Megenagna Terminal (Gate 2)", nameAm: "መገናኛ ተርሚናል (በር 2)", lat: 9.0197, lng: 38.7989, stopType: "terminal", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: true, orderLine4: 1, orderLine4B: 1 },
-  { id: "SH_02", name: "22 / Signal Shelter", nameAm: "ሲግናል / 22 ፌርማታ ጥላ", lat: 9.01621, lng: 38.78966, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: false, orderLine4: 2, orderLine4B: null },
-  { id: "SH_03", name: "Hayahulet Bypass Stop", nameAm: "22 ባይፓስ ፌርማታ", lat: 9.0180, lng: 38.7860, stopType: "bay", isAuthorized: true, hasShelter: false, servesLine4: false, servesLine4B: true, orderLine4: null, orderLine4B: 2 },
-  { id: "SH_04", name: "Haya Hulet Station (22)", nameAm: "22 ማዞሪያ ፌርማታ", lat: 9.01483, lng: 38.78326, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: false, orderLine4: 3, orderLine4B: null },
-  { id: "SH_05", name: "St. Urael Church Stop", nameAm: "ቅዱስ ኡራኤል ፌርማታ", lat: 9.0160, lng: 38.7780, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: false, servesLine4B: true, orderLine4: null, orderLine4B: 3 },
-  { id: "SH_06", name: "Bambis Supermarket Platform", nameAm: "ባምቢስ የተፈቀደ ፌርማታ", lat: 9.0130, lng: 38.7710, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: false, orderLine4: 4, orderLine4B: null },
-  { id: "SH_07", name: "Kazanchis Commercial Hub", nameAm: "ካዛንቺስ ንግድ ማዕከል ፌርማታ", lat: 9.0142, lng: 38.7700, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: false, servesLine4B: true, orderLine4: null, orderLine4B: 4 },
-  { id: "SH_09", name: "Stadium Station (Gate 3)", nameAm: "ስታዲየም ፌርማታ (በር 3)", lat: 9.01149, lng: 38.76006, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: true, orderLine4: 5, orderLine4B: 5 },
-  { id: "SH_10", name: "Mexico Square Terminal", nameAm: "ሜክሲኮ አደባባይ ተርሚናል", lat: 9.0108, lng: 38.7444, stopType: "terminal", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: true, orderLine4: 6, orderLine4B: 6 }
+  { id: "SH_01", name: "Megenagna Terminal (Gate 2)", nameAm: "መገናኛ ተርሚናል (በር 2)", nameOm: "Buufata Maganaanyaa (Karra 2)", lat: 9.0197, lng: 38.7989, stopType: "terminal", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: true, orderLine4: 1, orderLine4B: 1 },
+  { id: "SH_02", name: "22 / Signal Shelter", nameAm: "ሲግናል / 22 ፌርማታ ጥላ", nameOm: "Buufata Siignaalii / 22", lat: 9.01621, lng: 38.78966, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: false, orderLine4: 2, orderLine4B: null },
+  { id: "SH_03", name: "Hayahulet Bypass Stop", nameAm: "22 ባይፓስ ፌርማታ", nameOm: "Iddoo Dhaabbii Baaypaasii 22", lat: 9.0180, lng: 38.7860, stopType: "bay", isAuthorized: true, hasShelter: false, servesLine4: false, servesLine4B: true, orderLine4: null, orderLine4B: 2 },
+  { id: "SH_04", name: "Haya Hulet Station (22)", nameAm: "22 ማዞሪያ ፌርማታ", nameOm: "Buufata 22 Maazooriyaa", lat: 9.01483, lng: 38.78326, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: false, orderLine4: 3, orderLine4B: null },
+  { id: "SH_05", name: "St. Urael Church Stop", nameAm: "ቅዱስ ኡራኤል ፌርማታ", nameOm: "Buufata Qiddus Uraa'el", lat: 9.0160, lng: 38.7780, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: false, servesLine4B: true, orderLine4: null, orderLine4B: 3 },
+  { id: "SH_06", name: "Bambis Supermarket Platform", nameAm: "ባምቢስ የተፈቀደ ፌርማታ", nameOm: "Buufata Baambis", lat: 9.0130, lng: 38.7710, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: false, orderLine4: 4, orderLine4B: null },
+  { id: "SH_07", name: "Kazanchis Commercial Hub", nameAm: "ካዛንቺስ ንግድ ማዕከል ፌርማታ", nameOm: "Giddugala Daldalaa Kaazaanchiis", lat: 9.0142, lng: 38.7700, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: false, servesLine4B: true, orderLine4: null, orderLine4B: 4 },
+  { id: "SH_09", name: "Stadium Station (Gate 3)", nameAm: "ስታዲየም ፌርማታ (በር 3)", nameOm: "Buufata Istaadiyeemii (Karra 3)", lat: 9.01149, lng: 38.76006, stopType: "shelter", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: true, orderLine4: 5, orderLine4B: 5 },
+  { id: "SH_10", name: "Mexico Square Terminal", nameAm: "ሜክሲኮ አደባባይ ተርሚናል", nameOm: "Buufata Addabaabayii Meeksikoo", lat: 9.0108, lng: 38.7444, stopType: "terminal", isAuthorized: true, hasShelter: true, servesLine4: true, servesLine4B: true, orderLine4: 6, orderLine4B: 6 }
 ];
 
 function loadAuthorizedShelters() {
@@ -142,7 +147,7 @@ function computeRouteProgression(busId, lat, lng, speedKmh) {
   const effectiveSpeedKmh = Math.max(Number(speedKmh) || 15, 8);
   const computedEtaMin = Math.max(1, Math.round(((remainingRouteM / 1000) / effectiveSpeedKmh) * 60));
 
-  let shelterNotice = { shouldMention: false, reason: null, text: null, textAm: null };
+  let shelterNotice = { shouldMention: false, reason: null, text: null, textAm: null, textOm: null };
   if (distanceToNextM <= 250) {
     shelterNotice = {
       shouldMention: true,
@@ -152,7 +157,8 @@ function computeRouteProgression(busId, lat, lng, speedKmh) {
       hasShelter: Boolean(approaching.hasShelter),
       distanceM: distanceToNextM,
       text: `Approaching authorized ${approaching.hasShelter ? 'covered shelter' : 'boarding bay'}: ${approaching.name} (${distanceToNextM}m)`,
-      textAm: `ወደ ተፈቀደው ፌርማታ እየቀረበ ነው፡ ${approaching.nameAm || approaching.name} (${distanceToNextM} ሜትር)`
+      textAm: `ወደ ተፈቀደው ፌርማታ እየቀረበ ነው፡ ${approaching.nameAm || approaching.name} (${distanceToNextM} ሜትር)`,
+      textOm: `Gara buufata eeyyamametti dhiyaataa jira: ${approaching.nameOm || approaching.name} (${distanceToNextM}m)`
     };
   }
 
@@ -189,9 +195,7 @@ const defaultData = {
     { busId: "ANB-1088", line: "Line 4B Anbessa Local", routeType: "Bypass Corridor (via Urael & Kazanchis)", driver: "Yohannes Bekele (ID: DR-883)", speedKmh: 19.0, capacity: "45% (32/70)", fareETB: 5.00, nextStop: "Kazanchis Commercial Hub", etaMinutes: 9, status: "On Time", lat: 9.0150, lng: 38.7750 }
   ],
   passengers: [],
-  transactions: [
-    { txId: "ANB-TX-94820", passenger: "Abebe Bikila", provider: "Telebirr", account: "0911••••42", passengerCount: 1, amount: "5.00 ETB", busId: "ANB-1042", line: "Line 4 Anbessa Express", station: "Megenagna Terminal (Gate 2)", status: "VALIDATED", time: "18:48:12" }
-  ]
+  transactions: []
 };
 
 function loadDB() {
@@ -206,7 +210,11 @@ function loadDB() {
       parsed.fleet = defaultData.fleet;
     }
     if (!Array.isArray(parsed.passengers)) parsed.passengers = [];
-    if (!Array.isArray(parsed.transactions)) parsed.transactions = defaultData.transactions;
+    if (!Array.isArray(parsed.transactions)) parsed.transactions = [];
+    parsed.passengers.forEach((p) => {
+      if (typeof p.walletBalance !== 'number') p.walletBalance = 184.50;
+      if (typeof p.failedPinAttempts !== 'number') p.failedPinAttempts = 0;
+    });
     parsed.fleet.forEach(enrichBusState);
     fs.writeFileSync(dbFilePath, JSON.stringify(parsed, null, 2), 'utf8');
     return parsed;
@@ -231,8 +239,23 @@ function maskPhone(phone) {
   return clean.length >= 6 ? `${clean.slice(0, 4)}••••${clean.slice(-2)}` : '0911••••42';
 }
 
-function hashPin(phone, pin) {
-  return crypto.createHash('sha256').update(`${normalizePhone(phone)}::${String(pin)}`).digest('hex');
+function hashPinScrypt(pin) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(pin), salt, 32).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
+
+function verifyPinHash(phone, pin, storedHash) {
+  if (!storedHash) return false;
+  if (storedHash.startsWith('scrypt:')) {
+    const parts = storedHash.split(':');
+    const salt = parts[1];
+    const expected = parts[2];
+    const derived = crypto.scryptSync(String(pin), salt, 32).toString('hex');
+    return crypto.timingSafeEqual(Buffer.from(derived, 'hex'), Buffer.from(expected, 'hex'));
+  }
+  const legacy = crypto.createHash('sha256').update(`${normalizePhone(phone)}::${String(pin)}`).digest('hex');
+  return legacy === storedHash;
 }
 
 function httpsJsonRequest(urlString, method, headers, bodyObj) {
@@ -293,8 +316,19 @@ async function sendAfroMessageOtp(phone, otp) {
 }
 
 let db = loadDB();
-let liveStats = { activeCommuters: 1, totalFaresCollectedETB: 125.00, networkLatencyMs: 24.5 };
+let liveStats = { activeCommuters: 1, totalFaresCollectedETB: 0, networkLatencyMs: 24.5 };
+liveStats.totalFaresCollectedETB = db.transactions.reduce((acc, t) => acc + (parseFloat(t.amount) || 0), 0);
+
 const pendingOtps = new Map();
+const operatorTokens = new Set();
+
+function requireOperator(req, res, next) {
+  const token = String(req.headers['x-operator-token'] || '');
+  if (!token || !operatorTokens.has(token)) {
+    return res.status(401).json({ error: 'Operator authentication required' });
+  }
+  next();
+}
 
 function checkDoubleSignIn(phone, deviceId) {
   const existingByPhone = db.passengers.find((p) => p.phone === phone && p.activeSessionToken);
@@ -309,6 +343,17 @@ function checkDoubleSignIn(phone, deviceId) {
   }
   return null;
 }
+
+app.post('/api/v1/operator/login', (req, res) => {
+  const user = String(req.body.username || '').trim();
+  const pass = String(req.body.password || '');
+  if (user !== OPERATOR_USER || pass !== OPERATOR_PASS) {
+    return res.status(401).json({ error: 'Invalid operator username or password' });
+  }
+  const token = `OP-${crypto.randomBytes(20).toString('hex')}`;
+  operatorTokens.add(token);
+  res.json({ status: 'AUTHENTICATED', token, operator: user });
+});
 
 app.post('/api/v1/auth/request-otp', async (req, res) => {
   const phone = normalizePhone(req.body.phone);
@@ -367,13 +412,15 @@ app.post('/api/v1/auth/register', (req, res) => {
   }
   pendingOtps.delete(phone);
 
-  const pinHash = hashPin(phone, pin);
+  const pinHash = hashPinScrypt(pin);
   const sessionToken = crypto.randomBytes(24).toString('hex');
   let passenger = db.passengers.find((p) => p.phone === phone);
   if (passenger) {
     passenger.name = name;
     passenger.simSlot = simSlot;
     passenger.pinHash = pinHash;
+    passenger.failedPinAttempts = 0;
+    passenger.pinLockedUntil = null;
     passenger.activeSessionToken = sessionToken;
     passenger.activeDeviceId = deviceId;
     passenger.lastSignedInAt = new Date().toISOString();
@@ -385,6 +432,9 @@ app.post('/api/v1/auth/register', (req, res) => {
       maskedPhone: maskPhone(phone),
       simSlot,
       pinHash,
+      walletBalance: 184.50,
+      failedPinAttempts: 0,
+      pinLockedUntil: null,
       activeSessionToken: sessionToken,
       activeDeviceId: deviceId,
       verifiedAt: new Date().toISOString(),
@@ -396,6 +446,7 @@ app.post('/api/v1/auth/register', (req, res) => {
   res.json({
     status: 'VERIFIED',
     sessionToken,
+    walletBalance: passenger.walletBalance,
     passenger: {
       id: passenger.id,
       name: passenger.name,
@@ -411,7 +462,11 @@ app.get('/api/v1/auth/session', (req, res) => {
   const token = String(req.query.token || '');
   const p = db.passengers.find((u) => u.phone === phone && u.activeSessionToken && u.activeSessionToken === token);
   if (!p) return res.status(401).json({ active: false });
-  res.json({ active: true, passenger: { name: p.name, phone: p.phone, simSlot: p.simSlot } });
+  res.json({
+    active: true,
+    walletBalance: p.walletBalance,
+    passenger: { name: p.name, phone: p.phone, simSlot: p.simSlot }
+  });
 });
 
 app.post('/api/v1/auth/logout', (req, res) => {
@@ -431,78 +486,39 @@ app.post('/api/v1/auth/logout', (req, res) => {
   res.json({ status: 'LOGGED_OUT', cleared });
 });
 
-app.post('/api/v1/fare/chapa/init', async (req, res) => {
-  const secret = process.env.CHAPA_SECRET_KEY;
-  if (!secret) {
-    return res.status(501).json({
-      error: 'Chapa Sandbox key not configured yet. Add CHAPA_SECRET_KEY to backend/.env or use your 4-digit PIN wallet.'
-    });
-  }
-  const { amount, passengerName, passengerPhone, busId, boardingStop, passengerCount } = req.body;
-  const riders = Math.max(1, Math.min(4, parseInt(passengerCount, 10) || 1));
-  const total = Number.isFinite(parseFloat(amount)) ? parseFloat(amount) : riders * 5.00;
-  const txRef = `CHAPA-ANB-${Date.now()}`;
-  const base = process.env.PUBLIC_BASE_URL || 'http://localhost:5000';
+app.get('/api/v1/wallet/balance', (req, res) => {
+  const phone = normalizePhone(req.query.phone);
+  const token = String(req.query.token || '');
+  const p = db.passengers.find((u) => u.phone === phone && u.activeSessionToken === token);
+  if (!p) return res.status(401).json({ error: 'Active session required' });
 
-  try {
-    const resp = await httpsJsonRequest(
-      'https://api.chapa.co/v1/transaction/initialize',
-      'POST',
-      { Authorization: `Bearer ${secret}` },
-      {
-        amount: total.toFixed(2),
-        currency: 'ETB',
-        phone_number: normalizePhone(passengerPhone),
-        first_name: (passengerName || 'Commuter').split(' ')[0],
-        last_name: (passengerName || 'Anbessa').split(' ').slice(1).join(' ') || 'Rider',
-        tx_ref: txRef,
-        callback_url: `${base}/api/v1/fare/chapa/verify/${txRef}?busId=${encodeURIComponent(busId || 'ANB-1042')}&boardingStop=${encodeURIComponent(boardingStop || 'Megenagna Terminal')}&riders=${riders}&name=${encodeURIComponent(passengerName || 'Commuter')}&phone=${encodeURIComponent(passengerPhone || '')}`
-      }
-    );
-    if (resp.status >= 200 && resp.status < 300 && resp.json?.data?.checkout_url) {
-      return res.json({ status: 'CHAPA_READY', txRef, checkoutUrl: resp.json.data.checkout_url });
-    }
-    return res.status(400).json({ error: resp.json?.message || 'Chapa initialization failed' });
-  } catch (err) {
-    return res.status(502).json({ error: err.message });
-  }
+  const myTx = db.transactions.filter((t) => t.passengerPhone === phone);
+  res.json({ walletBalance: p.walletBalance, transactions: myTx });
 });
 
-app.get('/api/v1/fare/chapa/verify/:txRef', async (req, res) => {
-  const secret = process.env.CHAPA_SECRET_KEY;
-  if (!secret) return res.status(501).json({ error: 'CHAPA_SECRET_KEY missing' });
-  const { txRef } = req.params;
+app.post('/api/v1/wallet/topup', (req, res) => {
+  const phone = normalizePhone(req.body.phone);
+  const token = String(req.body.sessionToken || '');
+  const amount = parseFloat(req.body.amount);
+  const p = db.passengers.find((u) => u.phone === phone && u.activeSessionToken === token);
+  if (!p) return res.status(401).json({ error: 'Active session required' });
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 5000) {
+    return res.status(400).json({ error: 'Top-up amount must be between 1 and 5000 ETB' });
+  }
+  p.walletBalance = parseFloat((p.walletBalance + amount).toFixed(2));
+  saveDB(db);
+  res.json({ status: 'TOPPED_UP', walletBalance: p.walletBalance });
+});
+
+app.get('/api/v1/bus-qr/:busId', async (req, res) => {
+  const busId = String(req.params.busId || 'ANB-1042').toUpperCase();
+  const payload = `ANBESSA-BUS:${busId}`;
   try {
-    const resp = await httpsJsonRequest(
-      `https://api.chapa.co/v1/transaction/verify/${encodeURIComponent(txRef)}`,
-      'GET',
-      { Authorization: `Bearer ${secret}` }
-    );
-    if (resp.json?.status === 'success' && resp.json?.data?.status === 'success') {
-      const amt = parseFloat(resp.json.data.amount) || 5.0;
-      liveStats.totalFaresCollectedETB += amt;
-      const tx = {
-        txId: txRef,
-        passenger: req.query.name || 'Chapa Telebirr Rider',
-        provider: 'Telebirr (Chapa)',
-        account: maskPhone(req.query.phone || ''),
-        passengerCount: parseInt(req.query.riders, 10) || 1,
-        amount: `${amt.toFixed(2)} ETB`,
-        busId: req.query.busId || 'ANB-1042',
-        line: req.query.busId === 'ANB-1088' ? 'Line 4B Anbessa Local' : 'Line 4 Anbessa Express',
-        station: req.query.boardingStop || 'Megenagna Terminal',
-        status: 'VALIDATED',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      };
-      db.transactions.unshift(tx);
-      saveDB(db);
-      io.emit('live_ticket_sale', tx);
-      io.emit('stats_update', liveStats);
-      return res.json({ status: 'VERIFIED', tx });
-    }
-    return res.status(400).json({ status: 'PENDING_OR_FAILED', details: resp.json });
+    const svg = await QRCode.toString(payload, { type: 'svg', margin: 1, width: 170 });
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.send(svg);
   } catch (err) {
-    return res.status(502).json({ error: err.message });
+    res.status(500).send('QR generation error');
   }
 });
 
@@ -515,7 +531,12 @@ app.get('/api/v1/places/reverse', (req, res) => {
   const lng = parseFloat(req.query.lng);
 
   if (isNaN(lat) || isNaN(lng)) {
-    return res.json({ simpleName: "AAU 5 Kilo Campus", area: "Arada, Addis Ababa" });
+    return res.json({
+      simpleName: "AAU 5 Kilo Campus",
+      simpleNameAm: "አምስት ኪሎ ቴክኖሎጂ ግቢ",
+      simpleNameOm: "Kaampaasii Tekinoloojii 5 Kiiloo AAU",
+      area: "Arada, Addis Ababa"
+    });
   }
 
   let closest = localLandmarks[0];
@@ -534,6 +555,7 @@ app.get('/api/v1/places/reverse', (req, res) => {
   res.json({
     simpleName: closest.name,
     simpleNameAm: closest.amharic,
+    simpleNameOm: closest.oromo || closest.name,
     area: closest.area,
     lat: lat,
     lng: lng
@@ -546,6 +568,9 @@ app.get('/api/v1/buses/live', (req, res) => {
 });
 
 app.post('/api/v1/telemetry', (req, res) => {
+  if (TELEMETRY_DEVICE_KEY && req.headers['x-device-key'] !== TELEMETRY_DEVICE_KEY) {
+    return res.status(401).json({ error: 'Invalid telemetry device key' });
+  }
   const { busId, lat, lng, speed, heading, sentAt } = req.body;
   if (!busId) return res.status(400).json({ error: "Missing busId" });
 
@@ -564,7 +589,7 @@ app.post('/api/v1/telemetry', (req, res) => {
   res.status(200).json({ status: "ACK", busId });
 });
 
-app.post('/api/v1/dispatch/route-delay', (req, res) => {
+app.post('/api/v1/dispatch/route-delay', requireOperator, (req, res) => {
   const { line, delayMinutes, cause } = req.body;
   const addedMinutes = parseInt(delayMinutes) || 10;
 
@@ -581,7 +606,7 @@ app.post('/api/v1/dispatch/route-delay', (req, res) => {
   res.json({ status: "BROADCAST_SENT" });
 });
 
-app.post('/api/v1/dispatch/clear-delay', (req, res) => {
+app.post('/api/v1/dispatch/clear-delay', requireOperator, (req, res) => {
   db.fleet.forEach((b) => {
     b.status = "On Time";
     enrichBusState(b);
@@ -594,7 +619,6 @@ app.post('/api/v1/dispatch/clear-delay', (req, res) => {
 
 app.post('/api/v1/fare/pay', (req, res) => {
   const {
-    amount,
     busId,
     line,
     commuterLocation,
@@ -606,7 +630,8 @@ app.post('/api/v1/fare/pay', (req, res) => {
     simSlot,
     sessionToken,
     pin,
-    txId
+    commuterLat,
+    commuterLng
   } = req.body;
 
   const cleanPhone = normalizePhone(passengerPhone);
@@ -616,42 +641,71 @@ app.post('/api/v1/fare/pay', (req, res) => {
   }
 
   const registered = db.passengers.find((p) => p.phone === cleanPhone);
-  if (registered) {
-    if (registered.activeSessionToken && sessionToken && registered.activeSessionToken !== sessionToken) {
-      return res.status(401).json({ error: 'Session mismatch. Please sign out and sign in again.' });
+  if (!registered || !registered.activeSessionToken || registered.activeSessionToken !== sessionToken) {
+    return res.status(401).json({ error: 'Active verified session required. Please sign in.' });
+  }
+
+  if (registered.pinLockedUntil && registered.pinLockedUntil > Date.now()) {
+    const minsLeft = Math.ceil((registered.pinLockedUntil - Date.now()) / 60000);
+    return res.status(429).json({ error: `PIN locked after 5 failed tries. Try again in ${minsLeft} min.` });
+  }
+
+  if (!verifyPinHash(cleanPhone, cleanPin, registered.pinHash)) {
+    registered.failedPinAttempts = (registered.failedPinAttempts || 0) + 1;
+    if (registered.failedPinAttempts >= 5) {
+      registered.pinLockedUntil = Date.now() + 15 * 60 * 1000;
+      registered.failedPinAttempts = 0;
+      saveDB(db);
+      return res.status(429).json({ error: 'Too many wrong PIN attempts. Locked for 15 minutes.' });
     }
-    if (registered.pinHash !== hashPin(cleanPhone, cleanPin)) {
-      return res.status(401).json({ error: 'Incorrect 4-digit Payment PIN' });
+    saveDB(db);
+    return res.status(401).json({ error: `Incorrect 4-digit Payment PIN (${5 - registered.failedPinAttempts} tries left)` });
+  }
+  registered.failedPinAttempts = 0;
+  registered.pinLockedUntil = null;
+
+  const riders = Math.max(1, Math.min(4, parseInt(passengerCount, 10) || 1));
+  const fare = riders * 5.00;
+  if (registered.walletBalance < fare) {
+    return res.status(402).json({ error: `Insufficient balance (${registered.walletBalance.toFixed(2)} ETB). Top up in Wallet.` });
+  }
+
+  const resolvedBusId = busId || 'ANB-1042';
+  const busObj = db.fleet.find((b) => b.busId === resolvedBusId);
+  let distanceFromBusM = null;
+  let proximityVerified = false;
+  if (busObj && Number.isFinite(parseFloat(commuterLat)) && Number.isFinite(parseFloat(commuterLng))) {
+    distanceFromBusM = Math.round(haversineMeters(parseFloat(commuterLat), parseFloat(commuterLng), busObj.lat, busObj.lng));
+    proximityVerified = distanceFromBusM <= 250;
+    if (ENFORCE_GPS_PROXIMITY && !proximityVerified) {
+      return res.status(403).json({ error: `Boarding denied: you are ${distanceFromBusM}m away from bus ${resolvedBusId}.` });
     }
   }
 
-  const riders = Math.max(1, Math.min(5, parseInt(passengerCount, 10) || 1));
-  const fare = Number.isFinite(parseFloat(amount)) ? parseFloat(amount) : riders * 5.00;
+  registered.walletBalance = parseFloat((registered.walletBalance - fare).toFixed(2));
   liveStats.totalFaresCollectedETB += fare;
 
-  const cleanName = (registered?.name || passengerName || '').toString().trim() || 'Verified Commuter';
-  const maskedPhone = registered?.maskedPhone || maskPhone(cleanPhone);
-
-  const finalTxId = (txId && String(txId).trim())
-    ? String(txId).trim()
-    : `ANB-TX-${Date.now().toString().slice(-6)}`;
-
-  const resolvedBusId = busId || 'ANB-1042';
+  const finalTxId = `ANB-TX-${Date.now().toString().slice(-6)}`;
   const resolvedLine = line || (resolvedBusId === 'ANB-1088' ? 'Line 4B Anbessa Local' : 'Line 4 Anbessa Express');
-  const resolvedStop = boardingStop || commuterLocation || 'Megenagna Gate 2';
+  const resolvedStop = boardingStop || commuterLocation || 'Megenagna Terminal (Gate 2)';
   const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const qrPayload = `ANBESSA-PASS:${finalTxId}:${resolvedBusId}:${riders}:${Date.now()}`;
 
   const tx = {
     txId: finalTxId,
-    passenger: cleanName,
+    passenger: registered.name || passengerName || 'Verified Commuter',
+    passengerPhone: registered.phone,
     provider: 'Telebirr',
-    account: `${maskedPhone} (${simSlot || registered?.simSlot || 'SIM 1'})`,
+    account: `${registered.maskedPhone} (${simSlot || registered.simSlot || 'SIM 1'})`,
     passengerCount: riders,
     amount: `${fare.toFixed(2)} ETB`,
     busId: resolvedBusId,
     line: resolvedLine,
     station: resolvedStop,
     destination: destination || 'Mexico Square Terminal',
+    qrCode: qrPayload,
+    distanceFromBusM,
+    proximityVerified,
     status: 'VALIDATED',
     time: nowTime
   };
@@ -660,10 +714,10 @@ app.post('/api/v1/fare/pay', (req, res) => {
   saveDB(db);
   io.emit('live_ticket_sale', tx);
   io.emit('stats_update', liveStats);
-  res.json({ status: 'SUCCESS', tx });
+  res.json({ status: 'SUCCESS', walletBalance: registered.walletBalance, tx });
 });
 
-app.get('/api/v1/transactions', (req, res) => res.json(db.transactions || []));
+app.get('/api/v1/transactions', requireOperator, (req, res) => res.json(db.transactions || []));
 
 const dashboardPath = path.resolve(__dirname, 'dashboard.html');
 app.get('/', (req, res) => res.sendFile(dashboardPath));
@@ -672,7 +726,6 @@ app.get('/dashboard', (req, res) => res.sendFile(dashboardPath));
 io.on('connection', (socket) => {
   db.fleet.forEach(enrichBusState);
   socket.emit('fleet_full_state', db.fleet);
-  socket.emit('transactions_state', db.transactions || []);
   socket.emit('stats_update', liveStats);
   socket.on('disconnect', () => {
     liveStats.activeCommuters = Math.max(1, liveStats.activeCommuters - 1);
@@ -685,7 +738,8 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
   console.log(` Anbessa Corridor Operations Hub Online on Port ${PORT} `);
   console.log(` Dashboard: http://localhost:5000/dashboard           `);
-  console.log(` Shelters API: http://localhost:5000/api/v1/shelters  `);
+  console.log(` GPS Proximity Enforcement: ${ENFORCE_GPS_PROXIMITY ? 'STRICT (250m)' : 'AUDIT-ONLY (dev)'}`);
+  console.log(` Operator Login: ${OPERATOR_USER} / (set OPERATOR_PASS in .env)`);
   console.log(` SMS Mode: ${process.env.AFROMESSAGE_TOKEN ? 'LIVE (AfroMessage)' : 'DEMO (configure backend/.env)'}`);
   console.log(`=======================================================`);
 });

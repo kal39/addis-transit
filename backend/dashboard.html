@@ -57,6 +57,16 @@
   </style>
 </head>
 <body>
+  <div id="operator-auth-overlay" style="position:fixed; inset:0; background:rgba(10,18,30,0.94); z-index:9999; display:flex; align-items:center; justify-content:center;">
+    <div style="background:#0F172A; border:1px solid #334155; border-radius:16px; padding:26px; width:340px; color:#F8FAFC;">
+      <h2 style="font-size:16px; margin-bottom:6px;">🔐 Anbessa Operator Sign-In</h2>
+      <p style="font-size:11px; color:#94A3B8; margin-bottom:14px;">Dispatch &amp; Revenue Ledger require operator credentials.</p>
+      <input id="op-user" class="input-ctrl" placeholder="Username (default: admin)" value="admin" />
+      <input id="op-pass" type="password" class="input-ctrl" placeholder="Password (default: anbessa2026)" value="anbessa2026" />
+      <div id="op-err" style="color:#F87171; font-size:11px; margin-bottom:8px; display:none;"></div>
+      <button class="btn-broadcast" style="background:#0284C7;" onclick="loginOperator()">Sign In to Dispatch Console</button>
+    </div>
+  </div>
 
   <!-- HEADER -->
   <header>
@@ -252,6 +262,46 @@
     ];
     L.polyline(line4BPath, { color: '#D97706', weight: 5, dashArray: '6, 6', opacity: 0.9 }).addTo(map);
 
+    let operatorToken = sessionStorage.getItem('anb_op_token') || '';
+    function loadProtectedTransactions() {
+      if (!operatorToken) return;
+      fetch('http://localhost:5000/api/v1/transactions', { headers: { 'X-Operator-Token': operatorToken } })
+        .then(r => {
+          if (r.status === 401) {
+            operatorToken = '';
+            sessionStorage.removeItem('anb_op_token');
+            document.getElementById('operator-auth-overlay').style.display = 'flex';
+            return [];
+          }
+          document.getElementById('operator-auth-overlay').style.display = 'none';
+          return r.json();
+        })
+        .then(list => { if (Array.isArray(list)) renderTransactions(list); });
+    }
+    function loginOperator() {
+      const username = document.getElementById('op-user').value;
+      const password = document.getElementById('op-pass').value;
+      fetch('http://localhost:5000/api/v1/operator/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      })
+      .then(async r => ({ ok: r.ok, data: await r.json() }))
+      .then(({ ok, data }) => {
+        if (!ok) {
+          const errEl = document.getElementById('op-err');
+          errEl.innerText = data.error || 'Login failed';
+          errEl.style.display = 'block';
+          return;
+        }
+        operatorToken = data.token;
+        sessionStorage.setItem('anb_op_token', operatorToken);
+        document.getElementById('operator-auth-overlay').style.display = 'none';
+        loadProtectedTransactions();
+      });
+    }
+    if (operatorToken) loadProtectedTransactions();
+
     const busMarkers = {};
     const socket = io('http://localhost:5000');
 
@@ -261,12 +311,12 @@
       const riderBadge = riders > 1
         ? `<span style="background:#0284C7; color:white; padding:1px 6px; border-radius:8px; font-size:9px; margin-left:6px;">${riders} Riders</span>`
         : '';
-      const subLine = [tx.account, tx.station].filter(Boolean).join(' • ');
+      const prox = tx.proximityVerified ? '<span style="color:#34D399; margin-left:6px;">● GPS Near Bus</span>' : (tx.distanceFromBusM != null ? `<span style="color:#FBBF24; margin-left:6px;">● ${tx.distanceFromBusM}m (Dev)</span>` : ''); const subLine = [tx.account, tx.station].filter(Boolean).join(' • ');
       tr.innerHTML = `
         <td style="font-weight:bold; color:#38BDF8; font-family:monospace;">${tx.txId}</td>
         <td>
           <div style="font-weight:bold; color:#F8FAFC;">${tx.passenger}${riderBadge}</div>
-          <div style="font-size:9.5px; color:#94A3B8; margin-top:2px;">${subLine}</div>
+          <div style="font-size:9.5px; color:#94A3B8; margin-top:2px;">${subLine}${prox}</div>
         </td>
         <td><span class="provider-telebirr">Telebirr</span></td>
         <td style="font-weight:bold; color:#10B981;">${tx.amount}</td>
@@ -322,7 +372,7 @@
 
       fetch('http://localhost:5000/api/v1/dispatch/route-delay', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Operator-Token': operatorToken },
         body: JSON.stringify({ line: line, delayMinutes: selectedDelayMinutes, cause: cause })
       })
       .then(r => r.json())
@@ -332,7 +382,7 @@
     }
 
     function clearDelays() {
-      fetch('http://localhost:5000/api/v1/dispatch/clear-delay', { method: 'POST' })
+      fetch('http://localhost:5000/api/v1/dispatch/clear-delay', { method: 'POST', headers: { 'X-Operator-Token': operatorToken } })
         .then(() => alert('All route delays cleared! Normal schedule restored.'));
     }
 

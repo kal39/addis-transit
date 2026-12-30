@@ -168,6 +168,33 @@
   </div>
 
   <!-- ANBESSA FLEET COMPARISON TABLE -->
+    <!-- SCANNABLE BUS DOOR QR STICKERS FOR TESTING & LIVE DEMO -->
+  <div class="panel-box" style="margin-bottom:14px;">
+    <div class="panel-header">
+      <span>BUS DOOR VALIDATOR QR STICKERS (SCAN WITH FLUTTER APP CAMERA)</span>
+      <span style="color:#34D399; font-size:11px;">Mandatory Boarding Verification</span>
+    </div>
+    <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center;">
+      <div style="display:flex; align-items:center; gap:12px; background:#1E293B; padding:10px 14px; border-radius:12px; border:1px solid #0284C7;">
+        <img src="http://localhost:5000/api/v1/bus-qr/ANB-1042" alt="ANB-1042 QR" style="width:92px; height:92px; background:white; padding:4px; border-radius:8px;" />
+        <div>
+          <div style="font-weight:800; color:#38BDF8; font-size:13px;">ANB-1042 • Line 4 Express</div>
+          <div style="font-size:11px; color:#CBD5E1; margin-top:3px;">Megenagna ➔ 22 ➔ Bambis ➔ Mexico</div>
+          <div style="font-size:10px; color:#94A3B8; font-family:monospace; margin-top:4px;">Payload: ANBESSA-BUS:ANB-1042</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; background:#1E293B; padding:10px 14px; border-radius:12px; border:1px solid #D97706;">
+        <img src="http://localhost:5000/api/v1/bus-qr/ANB-1088" alt="ANB-1088 QR" style="width:92px; height:92px; background:white; padding:4px; border-radius:8px;" />
+        <div>
+          <div style="font-weight:800; color:#FBBF24; font-size:13px;">ANB-1088 • Line 4B Local</div>
+          <div style="font-size:11px; color:#CBD5E1; margin-top:3px;">Megenagna ➔ Urael ➔ Kazanchis ➔ Mexico</div>
+          <div style="font-size:10px; color:#94A3B8; font-family:monospace; margin-top:4px;">Payload: ANBESSA-BUS:ANB-1088</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fleet Table -->
   <div class="fleet-section">
     <div class="panel-header">
       <span>ANBESSA CORRIDOR FLEET ROSTER (LINE 4 & 4B)</span>

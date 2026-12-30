@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/transit_state.dart';
+import '../widgets/language_selector.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onNavigateToRoutes;
@@ -15,7 +16,6 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TransitState>();
-    final isAm = state.isAmharic;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F8FB),
@@ -23,7 +23,6 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // TOP NAVY HERO
             Container(
               padding: const EdgeInsets.fromLTRB(20, 50, 20, 26),
               decoration: const BoxDecoration(
@@ -50,36 +49,23 @@ class HomeScreen extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text("Addis Transit", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                              Text(isAm ? "የከተማ አውቶቡስ መከታተያ" : "Smart Public Transport Hub", style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                              Text(
+                                state.tr("Addis Transit", "አዲስ ትራንዚት", "Addis Tiraanzit"),
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
+                              Text(
+                                state.tr("Smart Public Transport Hub", "የከተማ አውቶቡስ መከታተያ", "Giddugala Geejjiba Uummataa"),
+                                style: const TextStyle(color: Colors.white60, fontSize: 10),
+                              ),
                             ],
                           ),
                         ],
                       ),
-                      // WORKING LANGUAGE TOGGLE
-                      InkWell(
-                        onTap: () => state.toggleLanguage(),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.cyanAccent.withOpacity(0.5)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.language, color: Colors.cyanAccent, size: 14),
-                              const SizedBox(width: 4),
-                              Text(isAm ? "አማርኛ (EN)" : "English (አማ)", style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                      ),
+                      LanguageSelectorChip(state: state, showFullLabel: true),
                     ],
                   ),
                   const SizedBox(height: 24),
 
-                  // LIVE NETWORK BADGE
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
@@ -93,7 +79,11 @@ class HomeScreen extends StatelessWidget {
                         const Icon(Icons.circle, color: Color(0xFF10B981), size: 8),
                         const SizedBox(width: 6),
                         Text(
-                          isAm ? "142 አውቶቡሶች በስራ ላይ • 18 መስመሮች" : "142 BUSES LIVE • 18 CORRIDORS ACTIVE",
+                          state.tr(
+                            "2 PILOT BUSES LIVE • LINE 4 & 4B",
+                            "2 የሙከራ አውቶቡሶች በስራ ላይ • መስመር 4 እና 4B",
+                            "AWTOOBISII YAALII 2 KALLATTIIN • SARARA 4 & 4B",
+                          ),
                           style: const TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                         ),
                       ],
@@ -101,12 +91,17 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
 
-                  Text(isAm ? "የአዲስ አበባ ዘመናዊ ትራንስፖርት" : "ADDIS CITY MOBILITY HUB", style: const TextStyle(color: Colors.white60, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1)),
+                  Text(
+                    state.tr("ADDIS CITY MOBILITY HUB", "የአዲስ አበባ ዘመናዊ ትራንስፖርት", "GIDDUGALA GEEJJIBA FINFINNEE"),
+                    style: const TextStyle(color: Colors.white60, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1),
+                  ),
                   const SizedBox(height: 4),
-                  Text(isAm ? "ሰላም! ዛሬ ወዴት መጓዝ ይፈልጋሉ?" : "Selam! Where to today?", style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                  Text(
+                    state.tr("Selam! Where to today?", "ሰላም! ዛሬ ወዴት መጓዝ ይፈልጋሉ?", "Akkam! Har'a eessa deemtu?"),
+                    style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 18),
 
-                  // SEARCH HERO BAR
                   InkWell(
                     onTap: onNavigateToRoutes,
                     child: Container(
@@ -122,14 +117,21 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              isAm ? "መዳረሻ ይፈልጉ (ሜክሲኮ፣ ፒያሳ፣ ቦሌ...)" : "Find a bus, stop, or destination...",
+                              state.tr(
+                                "Find a bus, stop, or destination...",
+                                "መዳረሻ ይምረጡ (ሜክሲኮ፣ ፒያሳ፣ ቦሌ...)",
+                                "Awtoobisii, buufata ykn iddoo barbaadi...",
+                              ),
                               style: const TextStyle(color: Colors.black54, fontSize: 13, fontWeight: FontWeight.w500),
                             ),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(color: const Color(0xFF0F223A), borderRadius: BorderRadius.circular(8)),
-                            child: Text(isAm ? "ፈልግ" : "Search", style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                            child: Text(
+                              state.tr("Search", "ፈልግ", "Barbaadi"),
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
                           ),
                         ],
                       ),
@@ -139,13 +141,12 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
-            // LIVE RADAR CARD
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
               child: InkWell(
                 onTap: onNavigateToMap,
                 child: Container(
-                  height: 110,
+                  height: 114,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     gradient: const LinearGradient(
@@ -168,11 +169,24 @@ class HomeScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(color: const Color(0xFF38BDF8), borderRadius: BorderRadius.circular(6)),
-                              child: Text(isAm ? "የቀጥታ ሳተላይት ራዳር" : "REAL-TIME GPS RADAR", style: const TextStyle(color: Color(0xFF0F223A), fontSize: 8, fontWeight: FontWeight.bold)),
+                              child: Text(
+                                state.tr("REAL-TIME GPS RADAR", "የቀጥታ ሳተላይት ራዳር", "RAADAARA GPS KALLATTII"),
+                                style: const TextStyle(color: Color(0xFF0F223A), fontSize: 8, fontWeight: FontWeight.bold),
+                              ),
                             ),
                             const SizedBox(height: 6),
-                            Text(isAm ? "መስመር 4፡ መገናኛ ➔ ሜክሲኮ" : "Corridor: Megenagna ➔ Mexico", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-                            Text(isAm ? "ቀጣይ አውቶቡስ ${state.etaMinutes} ደቂቃ ይቀረዋል" : "Next Bus arriving in ${state.etaMinutes} mins", style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                            Text(
+                              state.tr("Corridor: Megenagna ➔ Mexico", "መስመር 4፡ መገናኛ ➔ ሜክሲኮ", "Sarara: Maganaanyaa ➔ Meeksikoo"),
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                            ),
+                            Text(
+                              state.tr(
+                                "Next Bus arriving in ${state.etaMinutes} mins",
+                                "ቀጣይ አውቶቡስ ${state.etaMinutes} ደቂቃ ይቀረዋል",
+                                "Awtoobisiin itti aanu daq. ${state.etaMinutes} keessatti ga'a",
+                              ),
+                              style: const TextStyle(color: Colors.white70, fontSize: 11),
+                            ),
                           ],
                         ),
                         const CircleAvatar(
@@ -187,7 +201,6 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
-            // 3-STEP USER ONBOARDING
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
               child: Row(
@@ -196,19 +209,48 @@ class HomeScreen extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(isAm ? "አዲስ ትራንዚትን እንዴት መጠቀም ይቻላል?" : "How To Ride Addis Transit", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F223A))),
-                      Text(isAm ? "3 ቀላል ደረጃዎች" : "3 Quick and Easy Steps", style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                      Text(
+                        state.tr("How To Ride Addis Transit", "አዲስ ትራንዚትን እንዴት መጠቀም ይቻላል?", "Addis Tiraanzit Akkamitti Fayyadamtu?"),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
+                      ),
+                      Text(
+                        state.tr("3 Quick and Easy Steps", "3 ቀላል ደረጃዎች", "Tarkaanfilee Salphaa 3"),
+                        style: const TextStyle(fontSize: 11, color: Colors.grey),
+                      ),
                     ],
                   ),
                   Icon(Icons.alt_route, color: Colors.blueGrey.shade400, size: 22),
                 ],
               ),
             ),
-            _buildHowToStep("1", isAm ? "መዳረሻዎን ይምረጡ" : "Select Destination", isAm ? "የሚሄዱበትን ቦታ እና የሚሳፈሩበትን ፌርማታ ይምረጡ።" : "Pick your target stop anywhere across Addis Ababa.", Icons.location_on, const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
-            _buildHowToStep("2", isAm ? "አውቶቡሱን በቀጥታ ይከታተሉ" : "Track Bus in Real Time", isAm ? "የአውቶቡሱን የቀጥታ የካርታ ጉዞ እና የመድረሻ ሰዓት ይመልከቱ።" : "Watch exact GPS movement, speed, and countdown ETAs.", Icons.directions_bus, const Color(0xFFFEF3C7), const Color(0xFFD97706)),
-            _buildHowToStep("3", isAm ? "በቴሌብር በቀላሉ ይክፈሉ" : "Tap & Ride Effortlessly", isAm ? "በስልክዎ የትኬት ባርኮድ በመቃኘት ያለ ጥሬ ገንዘብ ይሳፈሩ።" : "Pay contactless via Telebirr or CBE Birr digital pass.", Icons.contactless, const Color(0xFFCCFBF1), const Color(0xFF0D9488)),
+            _buildHowToStep(
+              state,
+              "1",
+              state.tr("Select Destination", "መዳረሻዎን ይምረጡ", "Iddoo Deemsaa Filadhu"),
+              state.tr("Pick your target stop anywhere across Addis Ababa.", "የሚሄዱበትን ቦታ እና የሚሳፈሩበትን ፌርማታ ይምረጡ።", "Buufata yaabbannoo fi iddoo deemtu Finfinnee keessaa filadhu."),
+              Icons.location_on,
+              const Color(0xFFE0F2FE),
+              const Color(0xFF0284C7),
+            ),
+            _buildHowToStep(
+              state,
+              "2",
+              state.tr("Track Bus in Real Time", "አውቶቡሱን በቀጥታ ይከታተሉ", "Awtoobisii Kallattiin Hordofi"),
+              state.tr("Watch exact GPS movement, speed, and countdown ETAs.", "የአውቶቡሱን የቀጥታ የካርታ ጉዞ እና የመድረሻ ሰዓት ይመልከቱ።", "Sochii GPS, ariitii fi yeroo ga'umsaa kaartaa irraa ilaali."),
+              Icons.directions_bus,
+              const Color(0xFFFEF3C7),
+              const Color(0xFFD97706),
+            ),
+            _buildHowToStep(
+              state,
+              "3",
+              state.tr("Scan QR & Pay with PIN", "በQR እና PIN በቀላሉ ይክፈሉ", "QR Skaaniin & PIN'n Kaffali"),
+              state.tr("Scan bus door QR & pay via Telebirr digital wallet.", "በአውቶቡስ በር QR በመቃኘት ያለ ጥሬ ገንዘብ ይሳፈሩ።", "QR balbala awtoobisii skaanii godhiitii boorsaa diijitaalaan kaffali."),
+              Icons.qr_code_scanner,
+              const Color(0xFFCCFBF1),
+              const Color(0xFF0D9488),
+            ),
 
-            // TELEBIRR FOOTER
             Container(
               margin: const EdgeInsets.all(18),
               padding: const EdgeInsets.all(16),
@@ -225,8 +267,18 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(isAm ? "ቴሌብር እና ሲቢኢ ብር ይደገፋሉ" : "Telebirr & CBE Birr Supported", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A))),
-                        Text(isAm ? "ቀሪ ሂሳብ፡ ${state.walletBalance.toStringAsFixed(2)} ብር" : "Current Balance: ${state.walletBalance.toStringAsFixed(2)} ETB", style: const TextStyle(color: Colors.grey, fontSize: 11)),
+                        Text(
+                          state.tr("Telebirr & CBE Birr Supported", "ቴሌብር እና ሲቢኢ ብር ይደገፋሉ", "Telebirr fi CBE Birr ni deggeramu"),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A)),
+                        ),
+                        Text(
+                          state.tr(
+                            "Current Balance: ${state.walletBalance.toStringAsFixed(2)} ETB",
+                            "ቀሪ ሂሳብ፡ ${state.walletBalance.toStringAsFixed(2)} ብር",
+                            "Haftee Herregaa: Qarshii ${state.walletBalance.toStringAsFixed(2)}",
+                          ),
+                          style: const TextStyle(color: Colors.grey, fontSize: 11),
+                        ),
                       ],
                     ),
                   ),
@@ -241,7 +293,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHowToStep(String step, String title, String subtitle, IconData icon, Color bg, Color iconColor) {
+  Widget _buildHowToStep(TransitState state, String step, String title, String subtitle, IconData icon, Color bg, Color iconColor) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
       padding: const EdgeInsets.all(12),
@@ -267,10 +319,13 @@ class HomeScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                       decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(4)),
-                      child: Text("STEP $step", style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.grey)),
+                      child: Text(
+                        state.tr("STEP $step", "ደረጃ $step", "TARKAANFII $step"),
+                        style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.grey),
+                      ),
                     ),
                     const SizedBox(width: 6),
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A))),
+                    Flexible(child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A)))),
                   ],
                 ),
                 const SizedBox(height: 2),

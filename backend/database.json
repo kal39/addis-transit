@@ -42,21 +42,76 @@
       "line": "Line 4 Anbessa Express",
       "routeType": "Arterial Express (via 22 & Bambis)",
       "driver": "Kassahun Tadesse (ID: DR-402)",
-      "speedKmh": 24,
+      "speedKmh": 24.4,
       "capacity": "62% (44/70)",
       "fareETB": 5,
-      "nextStop": "Legehar (Old Train Station)",
-      "etaMinutes": 3,
+      "nextStop": "Haya Hulet Station (22)",
+      "etaMinutes": 11,
       "status": "On Time",
-      "lat": 9.011108400000001,
-      "lng": 38.7552,
+      "lat": 9.0152164,
+      "lng": 38.785052,
       "heading": 240,
       "passedStopNames": [
         "Megenagna Terminal (Gate 2)",
         "Lem Hotel Shelter",
-        "22 / Signal Shelter",
-        "Haya Hulet Station (22)",
+        "22 / Signal Shelter"
+      ],
+      "approachingStop": {
+        "id": "SH_04",
+        "name": "Haya Hulet Station (22)",
+        "nameAm": "22 ማዞሪያ ፌርማታ",
+        "nameOm": "Buufata 22 Maazooriyaa",
+        "lat": 9.01483,
+        "lng": 38.78326,
+        "stopType": "shelter",
+        "isAuthorized": true,
+        "hasShelter": true,
+        "operator": "Addis Ababa Bus Service Enterprise",
+        "servesLine4": true,
+        "servesLine4B": false,
+        "orderLine4": 4,
+        "orderLine4B": null
+      },
+      "upcomingStopNames": [
         "Bambis Supermarket Platform",
+        "Estifanos / Meskel Sq. Shelter",
+        "Stadium Station (Gate 3)",
+        "Legehar (Old Train Station)",
+        "Buna Ena Shay Stop",
+        "Mexico Square Terminal"
+      ],
+      "distanceToNextM": 201,
+      "shelterNotice": {
+        "shouldMention": true,
+        "reason": "APPROACHING_AUTHORIZED_SHELTER",
+        "shelterId": "SH_04",
+        "shelterName": "Haya Hulet Station (22)",
+        "hasShelter": true,
+        "distanceM": 201,
+        "text": "Approaching authorized covered shelter: Haya Hulet Station (22) (201m)",
+        "textAm": "ወደ ተፈቀደው ፌርማታ እየቀረበ ነው፡ 22 ማዞሪያ ፌርማታ (201 ሜትር)",
+        "textOm": "Gara buufata eeyyamametti dhiyaataa jira: Buufata 22 Maazooriyaa (201m)"
+      }
+    },
+    {
+      "busId": "ANB-1088",
+      "line": "Line 4B Anbessa Local",
+      "routeType": "Bypass Corridor (via Urael & Kazanchis)",
+      "driver": "Yohannes Bekele (ID: DR-883)",
+      "speedKmh": 20.1,
+      "capacity": "45% (32/70)",
+      "fareETB": 5,
+      "nextStop": "Legehar (Old Train Station)",
+      "etaMinutes": 3,
+      "status": "On Time",
+      "lat": 9.01096,
+      "lng": 38.75331,
+      "heading": 240,
+      "passedStopNames": [
+        "Megenagna Terminal (Gate 2)",
+        "Hayahulet Bypass Stop",
+        "St. Urael Church Stop",
+        "Kazanchis Commercial Hub",
         "Estifanos / Meskel Sq. Shelter",
         "Stadium Station (Gate 3)"
       ],
@@ -64,6 +119,7 @@
         "id": "SH_12",
         "name": "Legehar (Old Train Station)",
         "nameAm": "ለገሃር ፌርማታ",
+        "nameOm": "Lagaahaar (Buufata Baaburaa Durii)",
         "lat": 9.01096,
         "lng": 38.75331,
         "stopType": "bay",
@@ -79,65 +135,17 @@
         "Buna Ena Shay Stop",
         "Mexico Square Terminal"
       ],
-      "distanceToNextM": 208,
+      "distanceToNextM": 0,
       "shelterNotice": {
         "shouldMention": true,
         "reason": "APPROACHING_AUTHORIZED_SHELTER",
         "shelterId": "SH_12",
         "shelterName": "Legehar (Old Train Station)",
         "hasShelter": false,
-        "distanceM": 208,
-        "text": "Approaching authorized boarding bay: Legehar (Old Train Station) (208m)",
-        "textAm": "ወደ ተፈቀደው ፌርማታ እየቀረበ ነው፡ ለገሃር ፌርማታ (208 ሜትር)"
-      }
-    },
-    {
-      "busId": "ANB-1088",
-      "line": "Line 4B Anbessa Local",
-      "routeType": "Bypass Corridor (via Urael & Kazanchis)",
-      "driver": "Yohannes Bekele (ID: DR-883)",
-      "speedKmh": 20.4,
-      "capacity": "45% (32/70)",
-      "fareETB": 5,
-      "nextStop": "Hayahulet Bypass Stop",
-      "etaMinutes": 17,
-      "status": "On Time",
-      "lat": 9.019105,
-      "lng": 38.794385000000005,
-      "heading": 240,
-      "passedStopNames": [
-        "Megenagna Terminal (Gate 2)"
-      ],
-      "approachingStop": {
-        "id": "SH_03",
-        "name": "Hayahulet Bypass Stop",
-        "nameAm": "22 ባይፓስ ፌርማታ",
-        "lat": 9.018,
-        "lng": 38.786,
-        "stopType": "bay",
-        "isAuthorized": true,
-        "hasShelter": false,
-        "operator": "Anbessa City Bus",
-        "servesLine4": false,
-        "servesLine4B": true,
-        "orderLine4": null,
-        "orderLine4B": 2
-      },
-      "upcomingStopNames": [
-        "St. Urael Church Stop",
-        "Kazanchis Commercial Hub",
-        "Estifanos / Meskel Sq. Shelter",
-        "Stadium Station (Gate 3)",
-        "Legehar (Old Train Station)",
-        "Buna Ena Shay Stop",
-        "Mexico Square Terminal"
-      ],
-      "distanceToNextM": 929,
-      "shelterNotice": {
-        "shouldMention": false,
-        "reason": null,
-        "text": null,
-        "textAm": null
+        "distanceM": 0,
+        "text": "Approaching authorized boarding bay: Legehar (Old Train Station) (0m)",
+        "textAm": "ወደ ተፈቀደው ፌርማታ እየቀረበ ነው፡ ለገሃር ፌርማታ (0 ሜትር)",
+        "textOm": "Gara buufata eeyyamametti dhiyaataa jira: Lagaahaar (Buufata Baaburaa Durii) (0m)"
       }
     }
   ],
@@ -4930,6 +4938,24 @@
   ],
   "transactions": [
     {
+      "txId": "ANB-TX-450489",
+      "passenger": "meron",
+      "passengerPhone": "+251911111111",
+      "provider": "Telebirr",
+      "account": "+251••••11 (SIM 1 (Ethio Telecom))",
+      "passengerCount": 1,
+      "amount": "5.00 ETB",
+      "busId": "ANB-1042",
+      "line": "Line 4 Anbessa Express",
+      "station": "Bambis Supermarket Platform",
+      "destination": "Mexico Square Terminal",
+      "qrCode": "ANBESSA-PASS:ANB-TX-450489:ANB-1042:1:1798538450518",
+      "distanceFromBusM": 3315,
+      "proximityVerified": false,
+      "status": "VALIDATED",
+      "time": "01:00:50 PM"
+    },
+    {
       "txId": "ANB-TX-634326",
       "passenger": "noah joseph",
       "provider": "Telebirr",
@@ -5296,7 +5322,9 @@
       "maskedPhone": "+251••••75",
       "simSlot": "SIM 1 (Ethio Telecom)",
       "pinHash": "9c9a586bc7b93bca51b5ad9b42b1f87c7af13f3491ae667fcccb6a7b7844d4da",
-      "verifiedAt": "2026-12-28T10:28:33.829Z"
+      "verifiedAt": "2026-12-28T10:28:33.829Z",
+      "walletBalance": 184.5,
+      "failedPinAttempts": 0
     },
     {
       "id": "USR-44985",
@@ -5305,16 +5333,24 @@
       "maskedPhone": "+251••••81",
       "simSlot": "SIM 1 (Ethio Telecom)",
       "pinHash": "7eda7f7e3524c00ac92c289d98b4c6567a9bafeff87ab596e2ef08b0fe3693e6",
-      "verifiedAt": "2026-12-28T10:32:24.985Z"
+      "verifiedAt": "2026-12-28T10:32:24.985Z",
+      "walletBalance": 184.5,
+      "failedPinAttempts": 0
     },
     {
       "id": "USR-86126",
-      "name": "azeb",
+      "name": "meron",
       "phone": "+251911111111",
       "maskedPhone": "+251••••11",
       "simSlot": "SIM 1 (Ethio Telecom)",
-      "pinHash": "cbd9e45884255208a50a3430911cb9e526c1e033ce7e9fd69ad3bb7fb3cf8cbd",
-      "verifiedAt": "2026-12-28T10:38:06.126Z"
+      "pinHash": "scrypt:0e9ea1aebd128e727e20c1f8dc48900e:79a7ed24fbf5945719fee265dc95547cbfa1c16d5ab52380143c85375b5d1f06",
+      "verifiedAt": "2026-12-28T10:38:06.126Z",
+      "walletBalance": 179.5,
+      "failedPinAttempts": 0,
+      "pinLockedUntil": 1798539402991,
+      "activeSessionToken": "8bd25d6226fa2b7fbf05c4e7d7c1338530ecf99133c4256a",
+      "activeDeviceId": "DEV-1798538222051-493",
+      "lastSignedInAt": "2026-12-29T10:00:50.317Z"
     },
     {
       "id": "USR-22781",
@@ -5326,7 +5362,9 @@
       "activeSessionToken": "aa6121644ee1944b62577d661e00ae46bafa8e58914f8e52",
       "activeDeviceId": "DEV-1798535947506-3847",
       "verifiedAt": "2026-12-29T09:20:22.781Z",
-      "lastSignedInAt": "2026-12-29T09:20:22.781Z"
+      "lastSignedInAt": "2026-12-29T09:20:22.781Z",
+      "walletBalance": 184.5,
+      "failedPinAttempts": 0
     },
     {
       "id": "USR-13832",
@@ -5338,7 +5376,24 @@
       "activeSessionToken": "4ec9872bddc532b4862196d30fd70dc2a2911f9d8657c5d7",
       "activeDeviceId": "DEV-1798537049316-5223",
       "verifiedAt": "2026-12-29T09:41:53.833Z",
-      "lastSignedInAt": "2026-12-29T09:41:53.833Z"
+      "lastSignedInAt": "2026-12-29T09:41:53.833Z",
+      "walletBalance": 184.5,
+      "failedPinAttempts": 0
+    },
+    {
+      "id": "USR-58842",
+      "name": "john doe",
+      "phone": "+251912211111",
+      "maskedPhone": "+251••••11",
+      "simSlot": "SIM 1 (Ethio Telecom)",
+      "pinHash": "scrypt:e42b862b3c317dd689e6b981257ac3f9:98bb90c2a838a1d76567b9eece03f92728c3d0fb51ffa8fa8490834b2438702b",
+      "walletBalance": 184.5,
+      "failedPinAttempts": 0,
+      "pinLockedUntil": null,
+      "activeSessionToken": "d8a66eeb307ef9af2793a079fe02d0603b3aa3c627a49052",
+      "activeDeviceId": "DEV-1798618927636-6632",
+      "verifiedAt": "2026-12-30T09:10:58.842Z",
+      "lastSignedInAt": "2026-12-30T09:10:58.842Z"
     }
   ]
 }

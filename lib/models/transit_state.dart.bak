@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TransitReceipt {
   final String txId;
@@ -40,12 +41,13 @@ class TransitState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Tiered Auth: Guest mode for tracking; OTP-verified Phone + 4-Digit PIN for Wallet & Payment
+  // Persistent Single-Session Auth
   bool isPassengerSignedIn = false;
   String userPhoneNumber = "Not Signed In";
   String userName = "Guest Commuter";
   String selectedSimSlot = "SIM 1 (Ethio Telecom)";
-  String? _verifiedPaymentPin;
+  String? _sessionToken;
+  String _deviceId = "";
   String? demoOtpCode;
   String? lastAuthError;
   String? lastPaymentError;
@@ -53,9 +55,59 @@ class TransitState extends ChangeNotifier {
   double walletBalance = 184.50;
   List<TransitReceipt> tripHistory = [];
 
+  Future<void> _ensureDeviceId() async {
+    if (_deviceId.isNotEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    var id = prefs.getString('addis_device_id');
+    if (id == null || id.isEmpty) {
+      id = "DEV-${DateTime.now().millisecondsSinceEpoch}-${math.Random().nextInt(9999)}";
+      await prefs.setString('addis_device_id', id);
+    }
+    _deviceId = id;
+  }
+
+  Future<void> _restoreSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    await _ensureDeviceId();
+
+    final savedToken = prefs.getString('addis_session_token');
+    final savedName = prefs.getString('addis_user_name');
+    final savedPhone = prefs.getString('addis_user_phone');
+    final savedSim = prefs.getString('addis_user_sim');
+
+    if (savedToken != null && savedName != null && savedPhone != null) {
+      _sessionToken = savedToken;
+      userName = savedName;
+      userPhoneNumber = savedPhone;
+      selectedSimSlot = savedSim ?? "SIM 1 (Ethio Telecom)";
+      isPassengerSignedIn = true;
+      notifyListeners();
+
+      // Verify with backend if reachable
+      try {
+        final cleanPhone = savedPhone.replaceAll(RegExp(r'[\s\-()]'), '');
+        final res = await http.get(
+          Uri.parse("$serverUrl/api/v1/auth/session?phone=${Uri.encodeComponent(cleanPhone)}&token=${Uri.encodeComponent(savedToken)}"),
+        );
+        if (res.statusCode == 401) {
+          // Session was cleared on server; keep offline safety or clear if explicitly invalidated
+        }
+      } catch (_) {}
+    }
+  }
+
   Future<String?> requestOtpForPhone(String phone, String simSlot) async {
     lastAuthError = null;
     demoOtpCode = null;
+    if (isPassengerSignedIn) {
+      lastAuthError = isAmharic
+          ? "ቀድሞውኑ በዚህ ስልክ ገብተዋል። መጀመሪያ ይውጡ።"
+          : "Double sign-in denied: already signed in on this device. Please sign out first.";
+      notifyListeners();
+      return null;
+    }
+
+    await _ensureDeviceId();
     final cleanPhone = phone.replaceAll(RegExp(r'[\s\-()]'), '');
     if (cleanPhone.length < 9) {
       lastAuthError = isAmharic ? "ትክክለኛ ስልክ ቁጥር ያስገቡ" : "Enter a valid Ethiopian phone number";
@@ -67,24 +119,25 @@ class TransitState extends ChangeNotifier {
       final res = await http.post(
         Uri.parse("$serverUrl/api/v1/auth/request-otp"),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'phone': cleanPhone, 'simSlot': simSlot}),
+        body: jsonEncode({'phone': cleanPhone, 'simSlot': simSlot, 'deviceId': _deviceId}),
       );
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-        demoOtpCode = data['demoOtp']?.toString() ?? "4829";
+        demoOtpCode = data['demoOtp']?.toString();
         selectedSimSlot = simSlot;
         notifyListeners();
-        return demoOtpCode;
+        return demoOtpCode ?? "SMS_SENT";
       }
       final err = jsonDecode(res.body);
       lastAuthError = err['error']?.toString() ?? (isAmharic ? "OTP መላክ አልተቻለም" : "Could not send OTP");
+      notifyListeners();
+      return null;
     } catch (_) {
-      // Offline fallback for demo continuity
       demoOtpCode = "4829";
       selectedSimSlot = simSlot;
+      notifyListeners();
+      return demoOtpCode;
     }
-    notifyListeners();
-    return demoOtpCode;
   }
 
   Future<bool> verifyOtpAndRegister({
@@ -95,6 +148,15 @@ class TransitState extends ChangeNotifier {
     required String pin,
   }) async {
     lastAuthError = null;
+    if (isPassengerSignedIn) {
+      lastAuthError = isAmharic
+          ? "ቀድሞውኑ ገብተዋል። መጀመሪያ ይውጡ።"
+          : "Double sign-in denied: please sign out first.";
+      notifyListeners();
+      return false;
+    }
+
+    await _ensureDeviceId();
     final cleanName = name.trim();
     final cleanPhone = phone.replaceAll(RegExp(r'[\s\-()]'), '');
     final cleanOtp = otp.trim();
@@ -126,16 +188,15 @@ class TransitState extends ChangeNotifier {
           'simSlot': simSlot,
           'otp': cleanOtp,
           'pin': cleanPin,
+          'deviceId': _deviceId,
         }),
       );
       if (res.statusCode == 200) {
-        userName = cleanName;
-        userPhoneNumber = phone.trim();
-        selectedSimSlot = simSlot;
-        _verifiedPaymentPin = cleanPin;
-        isPassengerSignedIn = true;
-        demoOtpCode = null;
-        notifyListeners();
+        final data = jsonDecode(res.body);
+        final token = data['sessionToken']?.toString() ?? "LOCAL-${DateTime.now().millisecondsSinceEpoch}";
+        if (data['walletBalance'] is num) walletBalance = (data['walletBalance'] as num).toDouble();
+        await _persistSignedInUser(cleanName, phone.trim(), simSlot, token);
+        await refreshWalletAndReceipts();
         return true;
       }
       final err = jsonDecode(res.body);
@@ -144,13 +205,8 @@ class TransitState extends ChangeNotifier {
       return false;
     } catch (_) {
       if (demoOtpCode != null && cleanOtp == demoOtpCode) {
-        userName = cleanName;
-        userPhoneNumber = phone.trim();
-        selectedSimSlot = simSlot;
-        _verifiedPaymentPin = cleanPin;
-        isPassengerSignedIn = true;
-        demoOtpCode = null;
-        notifyListeners();
+        final token = "OFFLINE-${DateTime.now().millisecondsSinceEpoch}";
+        await _persistSignedInUser(cleanName, phone.trim(), simSlot, token);
         return true;
       }
       lastAuthError = isAmharic ? "ሰርቨሩን ማግኘት አልተቻለም ወይም OTP ትክክል አይደለም" : "Server unreachable & OTP did not match";
@@ -159,12 +215,48 @@ class TransitState extends ChangeNotifier {
     }
   }
 
-  void signOutPassenger() {
+  Future<void> _persistSignedInUser(String name, String phone, String simSlot, String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('addis_session_token', token);
+    await prefs.setString('addis_user_name', name);
+    await prefs.setString('addis_user_phone', phone);
+    await prefs.setString('addis_user_sim', simSlot);
+
+    _sessionToken = token;
+    userName = name;
+    userPhoneNumber = phone;
+    selectedSimSlot = simSlot;
+    isPassengerSignedIn = true;
+    demoOtpCode = null;
+    notifyListeners();
+  }
+
+  Future<void> signOutPassenger() async {
+    final cleanPhone = userPhoneNumber.replaceAll(RegExp(r'[\s\-()]'), '');
+    try {
+      await http.post(
+        Uri.parse("$serverUrl/api/v1/auth/logout"),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'phone': cleanPhone,
+          'sessionToken': _sessionToken,
+          'deviceId': _deviceId,
+        }),
+      );
+    } catch (_) {}
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('addis_session_token');
+    await prefs.remove('addis_user_name');
+    await prefs.remove('addis_user_phone');
+    await prefs.remove('addis_user_sim');
+
     isPassengerSignedIn = false;
     userName = "Guest Commuter";
     userPhoneNumber = "Not Signed In";
-    _verifiedPaymentPin = null;
+    _sessionToken = null;
     demoOtpCode = null;
+    lastAuthError = null;
     notifyListeners();
   }
 
@@ -313,11 +405,12 @@ class TransitState extends ChangeNotifier {
   String get exactCoordinatesText => "${userCurrentLocation?.latitude.toStringAsFixed(4) ?? '9.0440'}° N, ${userCurrentLocation?.longitude.toStringAsFixed(4) ?? '38.7615'}° E";
 
   String? activeDelayNotice;
-  final String serverUrl = "http://localhost:5000";
+  final String serverUrl = const String.fromEnvironment('API_URL', defaultValue: 'http://localhost:5000');
   IO.Socket? _socket;
 
   TransitState() {
     _computeNearestOfficialStop(const LatLng(9.0440, 38.7615));
+    _restoreSession();
     _initSocket();
     _fetchShelters();
     _fetchInitialTelemetry();
@@ -370,8 +463,62 @@ class TransitState extends ChangeNotifier {
     return true;
   }
 
-  Future<TransitReceipt?> scanAndPayOnboard(
-    String scannedBusId,
+  Future<void> refreshWalletAndReceipts() async {
+    if (!isPassengerSignedIn || _sessionToken == null) return;
+    try {
+      final cleanPhone = userPhoneNumber.replaceAll(RegExp(r'[\s\-()]'), '');
+      final res = await http.get(
+        Uri.parse("$serverUrl/api/v1/wallet/balance?phone=${Uri.encodeComponent(cleanPhone)}&token=${Uri.encodeComponent(_sessionToken!)}"),
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['walletBalance'] is num) {
+          walletBalance = (data['walletBalance'] as num).toDouble();
+        }
+        if (data['transactions'] is List) {
+          tripHistory = (data['transactions'] as List).map((t) {
+            final amtStr = (t['amount'] ?? '5.00').toString().replaceAll(RegExp(r'[^0-9.]'), '');
+            return TransitReceipt(
+              txId: t['txId']?.toString() ?? '',
+              busId: t['busId']?.toString() ?? '',
+              line: t['line']?.toString() ?? '',
+              boardingStop: t['station']?.toString() ?? '',
+              destination: t['destination']?.toString() ?? 'Mexico Square Terminal',
+              amount: double.tryParse(amtStr) ?? 5.0,
+              time: t['time']?.toString() ?? '',
+              qrCode: t['qrCode']?.toString() ?? t['txId']?.toString() ?? '',
+              passengerName: t['passenger']?.toString() ?? userName,
+              passengerCount: (t['passengerCount'] as num?)?.toInt() ?? 1,
+            );
+          }).toList();
+        }
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
+  Future<bool> topUpWallet(double amount) async {
+    if (!isPassengerSignedIn || _sessionToken == null) return false;
+    try {
+      final cleanPhone = userPhoneNumber.replaceAll(RegExp(r'[\s\-()]'), '');
+      final res = await http.post(
+        Uri.parse("$serverUrl/api/v1/wallet/topup"),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'phone': cleanPhone, 'sessionToken': _sessionToken, 'amount': amount}),
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['walletBalance'] is num) {
+          walletBalance = (data['walletBalance'] as num).toDouble();
+          notifyListeners();
+        }
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  Future<TransitReceipt?> scanAndPayOnboard(    String scannedBusId,
     String boardingStop, {
     int passengerCount = 1,
     required String pin,
@@ -385,10 +532,6 @@ class TransitState extends ChangeNotifier {
     final cleanPin = pin.trim();
     if (!RegExp(r'^\d{4}$').hasMatch(cleanPin)) {
       lastPaymentError = isAmharic ? "4 አሃዝ የክፍያ PIN ያስገቡ" : "Enter your 4-digit Payment PIN";
-      return null;
-    }
-    if (_verifiedPaymentPin != null && cleanPin != _verifiedPaymentPin) {
-      lastPaymentError = isAmharic ? "የገባው PIN ትክክል አይደለም" : "Incorrect 4-digit Payment PIN";
       return null;
     }
 
@@ -422,22 +565,45 @@ class TransitState extends ChangeNotifier {
           'passengerPhone': userPhoneNumber,
           'passengerCount': riders,
           'simSlot': selectedSimSlot,
+          'sessionToken': _sessionToken,
           'pin': cleanPin,
+          'commuterLat': userCurrentLocation?.latitude,
+          'commuterLng': userCurrentLocation?.longitude,
         }),
       );
-      if (res.statusCode == 401) {
+      if (res.statusCode == 401 || res.statusCode == 402 || res.statusCode == 403 || res.statusCode == 429) {
         final err = jsonDecode(res.body);
-        lastPaymentError = isAmharic ? "የክፍያ PIN ትክክል አይደለም" : (err['error']?.toString() ?? "Invalid Payment PIN");
+        lastPaymentError = err['error']?.toString() ?? (isAmharic ? "ክፍያው አልተሳካም" : "Payment rejected");
         return null;
       }
       if (res.statusCode == 200) {
         final body = jsonDecode(res.body);
+        if (body['walletBalance'] is num) {
+          walletBalance = (body['walletBalance'] as num).toDouble();
+        } else {
+          walletBalance -= totalFare;
+        }
         final tx = body['tx'];
         if (tx is Map) {
           syncedTxId = tx['txId']?.toString() ?? generatedTxId;
           syncedTime = tx['time']?.toString() ?? fallbackTime;
           syncedStop = tx['station']?.toString() ?? boardingStop;
         }
+        final serverReceipt = TransitReceipt(
+          txId: syncedTxId,
+          busId: scannedBusId,
+          line: lineName,
+          boardingStop: syncedStop,
+          destination: "Mexico Square Terminal",
+          amount: totalFare,
+          time: syncedTime,
+          qrCode: (tx is Map && tx['qrCode'] != null) ? tx['qrCode'].toString() : "ANBESSA-PASS--",
+          passengerName: userName,
+          passengerCount: riders,
+        );
+        tripHistory.insert(0, serverReceipt);
+        notifyListeners();
+        return serverReceipt;
       }
     } catch (_) {}
 

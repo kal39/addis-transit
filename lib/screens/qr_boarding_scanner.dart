@@ -12,18 +12,22 @@ Future<void> openMandatoryQrBoardingFlow(
     context: hostContext,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (ctx) => _MandatoryQrBoardingModal(state: state, isAm: isAm),
+    builder: (ctx) => _MandatoryQrBoardingModal(state: state),
   );
   if (receipt != null && hostContext.mounted) {
-    showOfficialBoardingPassDialog(hostContext, receipt, isAm);
+    showOfficialBoardingPassDialog(hostContext, state, receipt);
   }
 }
 
 void showOfficialBoardingPassDialog(
   BuildContext hostContext,
+  TransitState state,
   TransitReceipt r,
-  bool isAm,
 ) {
+  final lineLabel = r.busId == 'ANB-1088'
+      ? state.tr("Line 4B Anbessa Local", "መስመር 4B አንበሳ ሎካል", "Sarara 4B Anbassaa Naannoo")
+      : state.tr("Line 4 Anbessa Express", "መስመር 4 አንበሳ ኤክስፕረስ", "Sarara 4 Anbassaa Ariifataa");
+
   showDialog(
     context: hostContext,
     barrierDismissible: true,
@@ -40,27 +44,33 @@ void showOfficialBoardingPassDialog(
               const Icon(Icons.check_circle, color: Colors.teal, size: 52),
               const SizedBox(height: 8),
               Text(
-                isAm ? "የመሳፈሪያ ትኬት ደረሰኝ" : "Official Boarding Pass",
+                state.tr("Official Boarding Pass", "የመሳፈሪያ ትኬት ደረሰኝ", "Waraqaa Seensaa Seera Qabeessa"),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Color(0xFF0F223A)),
               ),
               const SizedBox(height: 2),
               Text(r.txId, style: const TextStyle(fontSize: 10.5, color: Colors.grey, fontFamily: 'monospace')),
               const Divider(height: 22),
-              _receiptRow(isAm ? "ተሳፋሪ" : "Passenger", r.passengerName),
+              _receiptRow(state.tr("Passenger", "ተሳፋሪ", "Imalaa"), r.passengerName),
               _receiptRow(
-                isAm ? "ብዛት" : "Riders",
-                isAm
-                    ? "${r.passengerCount} ተሳፋሪ (በአንድ በር)"
-                    : "${r.passengerCount} ${r.passengerCount == 1 ? 'Rider' : 'Riders (Board Together)'}",
+                state.tr("Riders", "ብዛት", "Baay'ina"),
+                state.tr(
+                  "${r.passengerCount} ${r.passengerCount == 1 ? 'Rider' : 'Riders (Board Together)'}",
+                  "${r.passengerCount} ተሳፋሪ (በአንድ በር)",
+                  "Imalaa ${r.passengerCount} (Karra tokko)",
+                ),
               ),
-              _receiptRow(isAm ? "አውቶቡስ" : "Bus ID", r.busId),
-              _receiptRow(isAm ? "መስመር" : "Route", r.line),
-              _receiptRow(isAm ? "የተሳፈሩበት" : "Boarding Stop", r.boardingStop),
+              _receiptRow(state.tr("Bus ID", "አውቶቡስ", "Lakk. Baasii"), r.busId),
+              _receiptRow(state.tr("Route", "መስመር", "Sarara"), lineLabel),
+              _receiptRow(state.tr("Boarding Stop", "የተሳፈሩበት", "Buufata"), state.localizedStopName(r.boardingStop)),
               _receiptRow(
-                isAm ? "የተከፈለው" : "Fare Paid",
-                isAm ? "${r.amount.toStringAsFixed(2)} ብር (ቴሌብር)" : "${r.amount.toStringAsFixed(2)} ETB (Telebirr)",
+                state.tr("Fare Paid", "የተከፈለው", "Kaffaltii"),
+                state.tr(
+                  "${r.amount.toStringAsFixed(2)} ETB (Telebirr)",
+                  "${r.amount.toStringAsFixed(2)} ብር (ቴሌብር)",
+                  "Qarshii ${r.amount.toStringAsFixed(2)} (Telebirr)",
+                ),
               ),
-              _receiptRow(isAm ? "ሰዓት" : "Timestamp", r.time),
+              _receiptRow(state.tr("Timestamp", "ሰዓት", "Yeroo"), r.time),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(10),
@@ -74,11 +84,7 @@ void showOfficialBoardingPassDialog(
                   height: 120,
                   child: CustomPaint(
                     size: const Size(120, 120),
-                    painter: QrPainter(
-                      data: r.qrCode,
-                      version: QrVersions.auto,
-                      gapless: true,
-                    ),
+                    painter: QrPainter(data: r.qrCode, version: QrVersions.auto, gapless: true),
                   ),
                 ),
               ),
@@ -93,7 +99,7 @@ void showOfficialBoardingPassDialog(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => Navigator.of(dialogCtx).pop(),
-                  child: Text(isAm ? "እሺ" : "Done", style: const TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(state.tr("Done", "እሺ", "Tole"), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -126,18 +132,15 @@ Widget _receiptRow(String k, String v) {
 
 class _MandatoryQrBoardingModal extends StatefulWidget {
   final TransitState state;
-  final bool isAm;
 
-  const _MandatoryQrBoardingModal({required this.state, required this.isAm});
+  const _MandatoryQrBoardingModal({required this.state});
 
   @override
   State<_MandatoryQrBoardingModal> createState() => _MandatoryQrBoardingModalState();
 }
 
 class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
-  final MobileScannerController _scannerController = MobileScannerController(
-    detectionSpeed: DetectionSpeed.noDuplicates,
-  );
+  final MobileScannerController _scannerController = MobileScannerController(detectionSpeed: DetectionSpeed.noDuplicates);
 
   String? scannedBusId;
   bool showManualCodeBox = false;
@@ -172,17 +175,20 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
   }
 
   Future<void> _acceptScannedBus(String rawPayload) async {
+    final s = widget.state;
     final parsed = _parseBusIdFromQr(rawPayload);
     if (parsed == null) {
       setState(() {
-        modalError = widget.isAm
-            ? "ትክክለኛ ያልሆነ QR ኮድ ነው። እባክዎ የአንበሳ አውቶቡስ በር QR (ANB-1042 ወይም ANB-1088) ይቃኙ።"
-            : "Invalid QR code. Please scan an official Anbessa Bus Door QR (ANB-1042 or ANB-1088).";
+        modalError = s.tr(
+          "Invalid QR code. Please scan an official Anbessa Bus Door QR (ANB-1042 or ANB-1088).",
+          "ትክክለኛ ያልሆነ QR ኮድ ነው። እባክዎ የአንበሳ አውቶቡስ በር QR (ANB-1042 ወይም ANB-1088) ይቃኙ።",
+          "Koodiin QR sirrii miti. QR balbala awtoobisii Anbassaa (ANB-1042 ykn ANB-1088) skaanii godhaa.",
+        );
       });
       return;
     }
 
-    widget.state.selectBus(parsed);
+    s.selectBus(parsed);
     try {
       await _scannerController.stop();
     } catch (_) {}
@@ -216,23 +222,26 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
   }
 
   Future<void> _triggerPay() async {
+    final s = widget.state;
     setState(() => modalError = null);
 
     if (scannedBusId == null) {
       setState(() {
-        modalError = widget.isAm
-            ? "ለመክፈል መጀመሪያ የአውቶቡሱን በር QR ኮድ መቃኘት ግዴታ ነው።"
-            : "Mandatory step: scan the Bus Door QR code first before paying.";
+        modalError = s.tr(
+          "Mandatory step: scan the Bus Door QR code first before paying.",
+          "ለመክፈል መጀመሪያ የአውቶቡሱን በር QR ኮድ መቃኘት ግዴታ ነው።",
+          "Kaffaluun dura QR balbala awtoobisii skaanii gochuun dirqama.",
+        );
       });
       return;
     }
 
-    if (!widget.state.isPassengerSignedIn) {
+    if (!s.isPassengerSignedIn) {
       if (!otpSent) {
         await _sendOtp();
         return;
       }
-      final ok = await widget.state.verifyOtpAndRegister(
+      final ok = await s.verifyOtpAndRegister(
         name: _nameCtrl.text,
         phone: _phoneCtrl.text,
         simSlot: selectedSim,
@@ -241,21 +250,22 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
       );
       if (!mounted) return;
       if (!ok) {
-        setState(() => modalError = widget.state.lastAuthError ?? (widget.isAm ? "ማረጋገጫው አልተሳካም" : "Verification failed"));
+        setState(() => modalError = s.lastAuthError ?? s.tr("Verification failed", "ማረጋገጫው አልተሳካም", "Mirkaneessuun hin milkoofne"));
         return;
       }
     }
 
     final pinToVerify = _pinCtrl.text.trim();
+    _pinCtrl.clear();
     if (!RegExp(r'^\d{4}$').hasMatch(pinToVerify)) {
-      setState(() => modalError = widget.isAm ? "ለመክፈል ባለ 4 አሃዝ PIN ያስገቡ" : "Enter your 4-digit Payment PIN to authorize fare");
+      setState(() => modalError = s.tr("Enter your 4-digit Payment PIN to authorize fare", "ለመክፈል ባለ 4 አሃዝ PIN ያስገቡ", "Kaffaluuf PIN dijiitii 4 galchaa"));
       return;
     }
 
     setState(() => isProcessing = true);
-    final receipt = await widget.state.scanAndPayOnboard(
+    final receipt = await s.scanAndPayOnboard(
       scannedBusId!,
-      widget.state.nearestServingStopName,
+      s.nearestServingStopName,
       passengerCount: passengerCount,
       pin: pinToVerify,
     );
@@ -266,14 +276,15 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
     } else {
       setState(() {
         isProcessing = false;
-        modalError = widget.state.lastPaymentError ?? (widget.isAm ? "ክፍያው አልተሳካም" : "Payment failed");
+        modalError = s.lastPaymentError ?? s.tr("Payment failed", "ክፍያው አልተሳካም", "Kaffaltiin hin milkoofne");
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final bool signedIn = widget.state.isPassengerSignedIn;
+    final s = widget.state;
+    final bool signedIn = s.isPassengerSignedIn;
     final double totalFare = passengerCount * 5.00;
     final sims = ["SIM 1 (Ethio Telecom)", "SIM 2 (Safaricom)"];
 
@@ -291,7 +302,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  widget.isAm ? "የአውቶቡስ በር QR መቃኛ (ግዴታ)" : "Scan Bus Door QR (Mandatory)",
+                  s.tr("Scan Bus Door QR (Mandatory)", "የአውቶቡስ በር QR መቃኛ (ግዴታ)", "QR Balbala Baasii Skaanii (Dirqama)"),
                   style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 IconButton(icon: const Icon(Icons.close, color: Colors.white), onPressed: () => Navigator.of(context).pop()),
@@ -300,12 +311,18 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
             const SizedBox(height: 4),
             Text(
               scannedBusId == null
-                  ? (widget.isAm
-                      ? "ክፍያ ከመፈጸምዎ በፊት የአውቶቡሱን በር QR ኮድ በካሜራ ይቃኙ"
-                      : "Point your camera at the Bus Door QR sticker (or on Dashboard) to unlock payment")
+                  ? s.tr(
+                      "Point your camera at the Bus Door QR sticker (or on Dashboard) to unlock payment",
+                      "ክፍያ ከመፈጸምዎ በፊት የአውቶቡሱን በር QR ኮድ በካሜራ ይቃኙ",
+                      "Kaffaltii banuuf kaameeraa keessan gara QR balbala baasiitti qabaa",
+                    )
                   : (signedIn
-                      ? "${widget.state.userName} • ${widget.state.userPhoneNumber} (${widget.state.selectedSimSlot})"
-                      : (widget.isAm ? "SIM ምርጫ + OTP + የክፍያ PIN ማረጋገጫ" : "Select active SIM, verify via OTP & set 4-digit Payment PIN")),
+                      ? "${s.userName} • ${s.userPhoneNumber} (${s.selectedSimSlot})"
+                      : s.tr(
+                          "Select active SIM, verify via OTP & set 4-digit Payment PIN",
+                          "SIM ምርጫ + OTP + የክፍያ PIN ማረጋገጫ",
+                          "SIM filadhaa, OTP'n mirkaneessaa PIN dijiitii 4 uumaa",
+                        )),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.cyanAccent, fontSize: 11, fontWeight: FontWeight.bold),
             ),
@@ -325,14 +342,11 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                   children: [
                     const Icon(Icons.error_outline, color: Colors.white, size: 17),
                     const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(modalError!, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
-                    ),
+                    Expanded(child: Text(modalError!, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold))),
                   ],
                 ),
               ),
 
-            // STAGE 1: MANDATORY LIVE CAMERA QR SCANNER
             if (scannedBusId == null) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(18),
@@ -376,7 +390,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                 onPressed: () => setState(() => showManualCodeBox = !showManualCodeBox),
                 icon: const Icon(Icons.keyboard_alt_outlined, color: Colors.white70, size: 16),
                 label: Text(
-                  widget.isAm ? "ካሜራ ከሌለ የአውቶቡስ ኮድ ያስገቡ" : "No webcam / camera denied? Enter Bus Validator Code",
+                  s.tr("No webcam / camera denied? Enter Bus Validator Code", "ካሜራ ከሌለ የአውቶቡስ ኮድ ያስገቡ", "Kaameeraan yoo hin jirre koodii baasii galchaa"),
                   style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -389,9 +403,9 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                         controller: _busCodeCtrl,
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                         decoration: InputDecoration(
-                          hintText: "ANB-1042 or ANB-1088",
+                          hintText: "ANB-1042 / ANB-1088",
                           hintStyle: const TextStyle(color: Colors.white38),
-                          labelText: widget.isAm ? "የአውቶቡስ በር ኮድ" : "Bus Door Validator Code",
+                          labelText: s.tr("Bus Door Validator Code", "የአውቶቡስ በር ኮድ", "Koodii Balbala Baasii"),
                           labelStyle: const TextStyle(color: Colors.white70),
                           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white24)),
                           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.cyanAccent)),
@@ -406,13 +420,12 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: () => _acceptScannedBus(_busCodeCtrl.text),
-                      child: Text(widget.isAm ? "አረጋግጥ" : "Verify", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text(s.tr("Verify", "አረጋግጥ", "Mirkaneessi"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
               ],
             ] else ...[
-              // STAGE 2: UNLOCKED ONLY AFTER BUS QR IS VERIFIED
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -430,11 +443,11 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.isAm ? "✓ የአውቶቡስ በር QR ተረጋግጧል" : "✓ Bus Door QR Verified",
+                            s.tr("✓ Bus Door QR Verified", "✓ የአውቶቡስ በር QR ተረጋግጧል", "✓ QR Balbala Baasii Mirkanaa'eera"),
                             style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 10.5, fontWeight: FontWeight.w900),
                           ),
                           Text(
-                            "$scannedBusId • ${scannedBusId == 'ANB-1042' ? 'Line 4 Express' : 'Line 4B Local'}",
+                            "$scannedBusId • ${scannedBusId == 'ANB-1042' ? s.tr('Line 4 Express', 'መስመር 4 ኤክስፕረስ', 'Sarara 4 Ariifataa') : s.tr('Line 4B Local', 'መስመር 4B ሎካል', 'Sarara 4B Naannoo')}",
                             style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
                           ),
                         ],
@@ -442,7 +455,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                     ),
                     TextButton(
                       onPressed: _rescanBusQr,
-                      child: Text(widget.isAm ? "እንደገና ቃኝ" : "Rescan", style: const TextStyle(color: Colors.cyanAccent, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                      child: Text(s.tr("Rescan", "እንደገና ቃኝ", "Irra Deebi'i"), style: const TextStyle(color: Colors.cyanAccent, fontSize: 11.5, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -455,12 +468,12 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                   dropdownColor: const Color(0xFF1E293B),
                   style: const TextStyle(color: Colors.white, fontSize: 12.5),
                   decoration: InputDecoration(
-                    labelText: widget.isAm ? "በስልኩ ውስጥ ያለው ሲም ካርድ" : "Active SIM in Device",
+                    labelText: s.tr("Active SIM in Device", "በስልኩ ውስጥ ያለው ሲም ካርድ", "SIM Bilbila Keessaa"),
                     labelStyle: const TextStyle(color: Colors.white70),
                     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white24)),
                     focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.cyanAccent)),
                   ),
-                  items: sims.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                  items: sims.map((sim) => DropdownMenuItem(value: sim, child: Text(sim))).toList(),
                   onChanged: (v) {
                     if (v != null) setState(() => selectedSim = v);
                   },
@@ -470,7 +483,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                   controller: _nameCtrl,
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
-                    labelText: widget.isAm ? "ሙሉ ስም" : "Your Full Name",
+                    labelText: s.tr("Your Full Name", "ሙሉ ስም", "Maqaa Guutuu"),
                     labelStyle: const TextStyle(color: Colors.white70),
                     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white24)),
                     focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.cyanAccent)),
@@ -485,7 +498,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                         keyboardType: TextInputType.phone,
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                         decoration: InputDecoration(
-                          labelText: widget.isAm ? "የሲም ስልክ ቁጥር" : "Phone Number on SIM",
+                          labelText: s.tr("Phone Number on SIM", "የሲም ስልክ ቁጥር", "Lakkoofsa Bilbila SIM"),
                           labelStyle: const TextStyle(color: Colors.white70),
                           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white24)),
                           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.cyanAccent)),
@@ -501,22 +514,24 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                       ),
                       onPressed: _sendOtp,
                       child: Text(
-                        otpSent ? (widget.isAm ? "እንደገና ላክ" : "Resend") : (widget.isAm ? "OTP ላክ" : "Send OTP"),
+                        otpSent ? s.tr("Resend", "እንደገና ላክ", "Irra Deebi'i") : s.tr("Send OTP", "OTP ላክ", "OTP Ergi"),
                         style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
                 ),
-                if (widget.state.demoOtpCode != null) ...[
+                if (s.demoOtpCode != null) ...[
                   const SizedBox(height: 8),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(9),
                     decoration: BoxDecoration(color: const Color(0xFF064E3B), borderRadius: BorderRadius.circular(9), border: Border.all(color: const Color(0xFF34D399))),
                     child: Text(
-                      widget.isAm
-                          ? "የሙከራ ኤስኤምኤስ ($selectedSim)፡ OTP ኮድ = ${widget.state.demoOtpCode}"
-                          : "Simulated SMS ($selectedSim): OTP Code = ${widget.state.demoOtpCode}",
+                      s.tr(
+                        "Simulated SMS ($selectedSim): OTP Code = ${s.demoOtpCode}",
+                        "የሙከራ ኤስኤምኤስ ($selectedSim)፡ OTP ኮድ = ${s.demoOtpCode}",
+                        "SMS Yaalii ($selectedSim): Koodiin OTP = ${s.demoOtpCode}",
+                      ),
                       style: const TextStyle(color: Color(0xFFA7F3D0), fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -529,7 +544,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                     keyboardType: TextInputType.number,
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                     decoration: InputDecoration(
-                      labelText: widget.isAm ? "ባለ 4 አሃዝ OTP ኮድ" : "4-Digit OTP Code",
+                      labelText: s.tr("4-Digit OTP Code", "ባለ 4 አሃዝ OTP ኮድ", "Koodii OTP dijiitii 4"),
                       labelStyle: const TextStyle(color: Colors.white70),
                       counterStyle: const TextStyle(color: Colors.white54),
                       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white24)),
@@ -541,7 +556,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
               ],
 
               Text(
-                widget.isAm ? "አብረው የሚሳፈሩ ተሳፋሪዎች ብዛት (በአንድ በር):" : "Riders Boarding Together (1 QR • Same Door):",
+                s.tr("Riders Boarding Together (1 QR • Same Door):", "አብረው የሚሳፈሩ ተሳፋሪዎች ብዛት (በአንድ በር):", "Imaltoota Waliin Yaabbatan (Karra Tokko):"),
                 style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -560,11 +575,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: selected ? Colors.cyanAccent : Colors.white24),
                           ),
-                          child: Text(
-                            "$count",
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                          ),
+                          child: Text("$count", textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
                         ),
                       ),
                     ),
@@ -577,13 +588,16 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                 TextField(
                   controller: _pinCtrl,
                   obscureText: true,
+                  autofillHints: const <String>[],
+                  enableSuggestions: false,
+                  autocorrect: false,
                   maxLength: 4,
                   keyboardType: TextInputType.number,
                   style: const TextStyle(color: Colors.white, fontSize: 14, letterSpacing: 4),
                   decoration: InputDecoration(
                     labelText: signedIn
-                        ? (widget.isAm ? "ለመክፈል ባለ 4 አሃዝ PIN ያስገቡ" : "Enter 4-Digit Payment PIN to Pay")
-                        : (widget.isAm ? "ባለ 4 አሃዝ የክፍያ PIN ይፍጠሩ" : "Create 4-Digit Payment PIN"),
+                        ? s.tr("Enter 4-Digit Payment PIN to Pay", "ለመክፈል ባለ 4 አሃዝ PIN ያስገቡ", "Kaffaluuf PIN dijiitii 4 galchaa")
+                        : s.tr("Create 4-Digit Payment PIN", "ባለ 4 አሃዝ የክፍያ PIN ይፍጠሩ", "PIN kaffaltii dijiitii 4 uumaa"),
                     labelStyle: const TextStyle(color: Colors.cyanAccent, fontSize: 12),
                     counterStyle: const TextStyle(color: Colors.white54),
                     prefixIcon: const Icon(Icons.lock_outline, color: Colors.cyanAccent),
@@ -595,9 +609,11 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
 
               const SizedBox(height: 8),
               Text(
-                widget.isAm
-                    ? "አውቶቡስ፡ $scannedBusId • ፌርማታ፡ ${widget.state.nearestServingStopName}"
-                    : "Bus: $scannedBusId • Stop: ${widget.state.nearestServingStopName}",
+                s.tr(
+                  "Bus: $scannedBusId • Stop: ${s.localizedStopName(s.nearestServingStopName)}",
+                  "አውቶቡስ፡ $scannedBusId • ፌርማታ፡ ${s.localizedStopName(s.nearestServingStopName)}",
+                  "Baasii: $scannedBusId • Buufata: ${s.localizedStopName(s.nearestServingStopName)}",
+                ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.cyanAccent, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
               ),
@@ -614,10 +630,12 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                   icon: Icon(signedIn || otpSent ? Icons.lock_open : Icons.sms, color: Colors.white),
                   label: Text(
                     (!signedIn && !otpSent)
-                        ? (widget.isAm ? "ሲሙን ለማረጋገጥ OTP ላክ" : "Send OTP to Verify SIM")
-                        : (widget.isAm
-                            ? "በPIN አረጋግጠው ይክፈሉ (${totalFare.toStringAsFixed(2)} ብር)"
-                            : "Verify PIN & Pay ${totalFare.toStringAsFixed(2)} ETB ($passengerCount ${passengerCount == 1 ? 'Rider' : 'Riders'})"),
+                        ? s.tr("Send OTP to Verify SIM", "ሲሙን ለማረጋገጥ OTP ላክ", "SIM Mirkaneessuuf OTP Ergi")
+                        : s.tr(
+                            "Verify PIN & Pay ${totalFare.toStringAsFixed(2)} ETB ($passengerCount ${passengerCount == 1 ? 'Rider' : 'Riders'})",
+                            "በPIN አረጋግጠው ይክፈሉ (${totalFare.toStringAsFixed(2)} ብር)",
+                            "PIN Mirkaneessaa Kaffalaa (Qar. ${totalFare.toStringAsFixed(2)})",
+                          ),
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                   ),
                 ),

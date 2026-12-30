@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
-import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+enum AppLanguage { en, am, om }
 
 class TransitReceipt {
   final String txId;
@@ -34,14 +36,75 @@ class TransitReceipt {
 }
 
 class TransitState extends ChangeNotifier {
-  bool isAmharic = false;
+  AppLanguage currentLanguage = AppLanguage.en;
+  bool get isAmharic => currentLanguage == AppLanguage.am;
+  bool get isAfaanOromo => currentLanguage == AppLanguage.om;
 
-  void toggleLanguage() {
-    isAmharic = !isAmharic;
-    notifyListeners();
+  String tr(String en, String am, String om) {
+    switch (currentLanguage) {
+      case AppLanguage.am:
+        return am;
+      case AppLanguage.om:
+        return om;
+      case AppLanguage.en:
+        return en;
+    }
   }
 
-  // Persistent Single-Session Auth
+  String get currentLangBadge {
+    switch (currentLanguage) {
+      case AppLanguage.en:
+        return "EN";
+      case AppLanguage.am:
+        return "አማ";
+      case AppLanguage.om:
+        return "OR";
+    }
+  }
+
+  Future<void> setLanguage(AppLanguage lang) async {
+    currentLanguage = lang;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('addis_lang', lang.name);
+    } catch (_) {}
+  }
+
+  Future<void> toggleLanguage() async {
+    final next = currentLanguage == AppLanguage.en
+        ? AppLanguage.am
+        : (currentLanguage == AppLanguage.am ? AppLanguage.om : AppLanguage.en);
+    await setLanguage(next);
+  }
+
+  String localizedStopName(String englishName) {
+    final lower = englishName.toLowerCase();
+    for (final s in officialStops) {
+      if ((s['name']?.toString() ?? '').toLowerCase() == lower) {
+        return tr(
+          s['name']?.toString() ?? englishName,
+          s['nameAm']?.toString() ?? englishName,
+          s['nameOm']?.toString() ?? englishName,
+        );
+      }
+    }
+    return englishName;
+  }
+
+  String localizedOperator(String op) {
+    if (op.contains('Addis Ababa Bus Service')) {
+      return tr(op, 'የአዲስ አበባ አውቶቡስ አገልግሎት ድርጅት', 'Dhaabbata Tajaajila Awtoobisii Finfinnee');
+    }
+    if (op.contains('Addis Ababa Transport Bureau')) {
+      return tr(op, 'የአዲስ አበባ ትራንስፖርት ቢሮ', 'Biiroo Geejjibaa Finfinnee');
+    }
+    if (op.contains('Sheger')) {
+      return tr(op, 'አንበሳ እና ሸገር የከተማ አውቶቡስ', 'Awtoobisii Anbassaa fi Shagar');
+    }
+    return tr(op, 'አንበሳ የከተማ አውቶቡስ', 'Awtoobisii Magaalaa Anbassaa');
+  }
+
   bool isPassengerSignedIn = false;
   String userPhoneNumber = "Not Signed In";
   String userName = "Guest Commuter";
@@ -57,52 +120,110 @@ class TransitState extends ChangeNotifier {
 
   Future<void> _ensureDeviceId() async {
     if (_deviceId.isNotEmpty) return;
-    final prefs = await SharedPreferences.getInstance();
-    var id = prefs.getString('addis_device_id');
-    if (id == null || id.isEmpty) {
-      id = "DEV-${DateTime.now().millisecondsSinceEpoch}-${math.Random().nextInt(9999)}";
-      await prefs.setString('addis_device_id', id);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      var id = prefs.getString('addis_device_id');
+      if (id == null || id.isEmpty) {
+        id = "DEV-${DateTime.now().millisecondsSinceEpoch}-${math.Random().nextInt(9999)}";
+        await prefs.setString('addis_device_id', id);
+      }
+      _deviceId = id;
+    } catch (_) {
+      _deviceId = "DEV-${DateTime.now().millisecondsSinceEpoch}-${math.Random().nextInt(9999)}";
     }
-    _deviceId = id;
   }
 
   Future<void> _restoreSession() async {
-    final prefs = await SharedPreferences.getInstance();
     await _ensureDeviceId();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedLang = prefs.getString('addis_lang');
+      if (savedLang == 'am') currentLanguage = AppLanguage.am;
+      if (savedLang == 'om') currentLanguage = AppLanguage.om;
 
-    final savedToken = prefs.getString('addis_session_token');
-    final savedName = prefs.getString('addis_user_name');
-    final savedPhone = prefs.getString('addis_user_phone');
-    final savedSim = prefs.getString('addis_user_sim');
+      final savedToken = prefs.getString('addis_session_token');
+      final savedName = prefs.getString('addis_user_name');
+      final savedPhone = prefs.getString('addis_user_phone');
+      final savedSim = prefs.getString('addis_user_sim');
 
-    if (savedToken != null && savedName != null && savedPhone != null) {
-      _sessionToken = savedToken;
-      userName = savedName;
-      userPhoneNumber = savedPhone;
-      selectedSimSlot = savedSim ?? "SIM 1 (Ethio Telecom)";
-      isPassengerSignedIn = true;
-      notifyListeners();
+      if (savedToken != null && savedName != null && savedPhone != null) {
+        _sessionToken = savedToken;
+        userName = savedName;
+        userPhoneNumber = savedPhone;
+        selectedSimSlot = savedSim ?? "SIM 1 (Ethio Telecom)";
+        isPassengerSignedIn = true;
+        notifyListeners();
+        await refreshWalletAndReceipts();
+      } else {
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
 
-      // Verify with backend if reachable
-      try {
-        final cleanPhone = savedPhone.replaceAll(RegExp(r'[\s\-()]'), '');
-        final res = await http.get(
-          Uri.parse("$serverUrl/api/v1/auth/session?phone=${Uri.encodeComponent(cleanPhone)}&token=${Uri.encodeComponent(savedToken)}"),
-        );
-        if (res.statusCode == 401) {
-          // Session was cleared on server; keep offline safety or clear if explicitly invalidated
+  Future<void> refreshWalletAndReceipts() async {
+    if (!isPassengerSignedIn || _sessionToken == null) return;
+    try {
+      final cleanPhone = userPhoneNumber.replaceAll(RegExp(r'[\s\-()]'), '');
+      final res = await http.get(
+        Uri.parse("$serverUrl/api/v1/wallet/balance?phone=${Uri.encodeComponent(cleanPhone)}&token=${Uri.encodeComponent(_sessionToken!)}"),
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['walletBalance'] is num) {
+          walletBalance = (data['walletBalance'] as num).toDouble();
         }
-      } catch (_) {}
-    }
+        if (data['transactions'] is List) {
+          tripHistory = (data['transactions'] as List).map((t) {
+            final amtStr = (t['amount'] ?? '5.00').toString().replaceAll(RegExp(r'[^0-9.]'), '');
+            return TransitReceipt(
+              txId: t['txId']?.toString() ?? '',
+              busId: t['busId']?.toString() ?? '',
+              line: t['line']?.toString() ?? '',
+              boardingStop: t['station']?.toString() ?? '',
+              destination: t['destination']?.toString() ?? 'Mexico Square Terminal',
+              amount: double.tryParse(amtStr) ?? 5.0,
+              time: t['time']?.toString() ?? '',
+              qrCode: t['qrCode']?.toString() ?? t['txId']?.toString() ?? '',
+              passengerName: t['passenger']?.toString() ?? userName,
+              passengerCount: (t['passengerCount'] as num?)?.toInt() ?? 1,
+            );
+          }).toList();
+        }
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
+  Future<bool> topUpWallet(double amount) async {
+    if (!isPassengerSignedIn || _sessionToken == null) return false;
+    try {
+      final cleanPhone = userPhoneNumber.replaceAll(RegExp(r'[\s\-()]'), '');
+      final res = await http.post(
+        Uri.parse("$serverUrl/api/v1/wallet/topup"),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'phone': cleanPhone, 'sessionToken': _sessionToken, 'amount': amount}),
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data['walletBalance'] is num) {
+          walletBalance = (data['walletBalance'] as num).toDouble();
+          notifyListeners();
+        }
+        return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   Future<String?> requestOtpForPhone(String phone, String simSlot) async {
     lastAuthError = null;
     demoOtpCode = null;
     if (isPassengerSignedIn) {
-      lastAuthError = isAmharic
-          ? "ቀድሞውኑ በዚህ ስልክ ገብተዋል። መጀመሪያ ይውጡ።"
-          : "Double sign-in denied: already signed in on this device. Please sign out first.";
+      lastAuthError = tr(
+        "Double sign-in denied: already signed in on this device. Please sign out first.",
+        "ቀድሞውኑ በዚህ ስልክ ገብተዋል። መጀመሪያ ይውጡ።",
+        "Kanaan dura bilbila kanaan seentaniittu. Dura ba'aa.",
+      );
       notifyListeners();
       return null;
     }
@@ -110,7 +231,11 @@ class TransitState extends ChangeNotifier {
     await _ensureDeviceId();
     final cleanPhone = phone.replaceAll(RegExp(r'[\s\-()]'), '');
     if (cleanPhone.length < 9) {
-      lastAuthError = isAmharic ? "ትክክለኛ ስልክ ቁጥር ያስገቡ" : "Enter a valid Ethiopian phone number";
+      lastAuthError = tr(
+        "Enter a valid Ethiopian phone number",
+        "ትክክለኛ ስልክ ቁጥር ያስገቡ",
+        "Lakkoofsa bilbilaa Itoophiyaa sirrii galchaa",
+      );
       notifyListeners();
       return null;
     }
@@ -129,7 +254,7 @@ class TransitState extends ChangeNotifier {
         return demoOtpCode ?? "SMS_SENT";
       }
       final err = jsonDecode(res.body);
-      lastAuthError = err['error']?.toString() ?? (isAmharic ? "OTP መላክ አልተቻለም" : "Could not send OTP");
+      lastAuthError = err['error']?.toString() ?? tr("Could not send OTP", "OTP መላክ አልተቻለም", "OTP erguun hin danda'amne");
       notifyListeners();
       return null;
     } catch (_) {
@@ -149,9 +274,11 @@ class TransitState extends ChangeNotifier {
   }) async {
     lastAuthError = null;
     if (isPassengerSignedIn) {
-      lastAuthError = isAmharic
-          ? "ቀድሞውኑ ገብተዋል። መጀመሪያ ይውጡ።"
-          : "Double sign-in denied: please sign out first.";
+      lastAuthError = tr(
+        "Double sign-in denied: please sign out first.",
+        "ቀድሞውኑ ገብተዋል። መጀመሪያ ይውጡ።",
+        "Kanaan dura seentaniittu. Dura ba'aa.",
+      );
       notifyListeners();
       return false;
     }
@@ -163,17 +290,29 @@ class TransitState extends ChangeNotifier {
     final cleanPin = pin.trim();
 
     if (cleanName.length < 2 || cleanPhone.length < 9) {
-      lastAuthError = isAmharic ? "ሙሉ ስም እና ስልክ ቁጥር ያስገቡ" : "Enter your full name and phone number";
+      lastAuthError = tr(
+        "Enter your full name and phone number",
+        "ሙሉ ስም እና ስልክ ቁጥር ያስገቡ",
+        "Maqaa guutuu fi lakkoofsa bilbilaa galchaa",
+      );
       notifyListeners();
       return false;
     }
     if (!RegExp(r'^\d{4}$').hasMatch(cleanPin)) {
-      lastAuthError = isAmharic ? "የክፍያ PIN 4 አሃዝ መሆን አለበት" : "Payment PIN must be exactly 4 digits";
+      lastAuthError = tr(
+        "Payment PIN must be exactly 4 digits",
+        "የክፍያ PIN 4 አሃዝ መሆን አለበት",
+        "PIN kaffaltii dijiitii 4 qofa ta'uu qaba",
+      );
       notifyListeners();
       return false;
     }
     if (cleanOtp.length < 4) {
-      lastAuthError = isAmharic ? "የማረጋገጫ OTP ኮድ ያስገቡ" : "Enter the 4-digit OTP verification code";
+      lastAuthError = tr(
+        "Enter the 4-digit OTP verification code",
+        "የማረጋገጫ OTP ኮድ ያስገቡ",
+        "Koodii mirkaneessaa OTP dijiitii 4 galchaa",
+      );
       notifyListeners();
       return false;
     }
@@ -194,11 +333,13 @@ class TransitState extends ChangeNotifier {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final token = data['sessionToken']?.toString() ?? "LOCAL-${DateTime.now().millisecondsSinceEpoch}";
+        if (data['walletBalance'] is num) walletBalance = (data['walletBalance'] as num).toDouble();
         await _persistSignedInUser(cleanName, phone.trim(), simSlot, token);
+        await refreshWalletAndReceipts();
         return true;
       }
       final err = jsonDecode(res.body);
-      lastAuthError = err['error']?.toString() ?? (isAmharic ? "የOTP ማረጋገጫ አልተሳካም" : "OTP verification failed");
+      lastAuthError = err['error']?.toString() ?? tr("OTP verification failed", "የOTP ማረጋገጫ አልተሳካም", "Mirkaneessi OTP hin milkoofne");
       notifyListeners();
       return false;
     } catch (_) {
@@ -207,18 +348,24 @@ class TransitState extends ChangeNotifier {
         await _persistSignedInUser(cleanName, phone.trim(), simSlot, token);
         return true;
       }
-      lastAuthError = isAmharic ? "ሰርቨሩን ማግኘት አልተቻለም ወይም OTP ትክክል አይደለም" : "Server unreachable & OTP did not match";
+      lastAuthError = tr(
+        "Server unreachable & OTP did not match",
+        "ሰርቨሩን ማግኘት አልተቻለም ወይም OTP ትክክል አይደለም",
+        "Sarvarri hin argamne ykn OTP sirrii miti",
+      );
       notifyListeners();
       return false;
     }
   }
 
   Future<void> _persistSignedInUser(String name, String phone, String simSlot, String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('addis_session_token', token);
-    await prefs.setString('addis_user_name', name);
-    await prefs.setString('addis_user_phone', phone);
-    await prefs.setString('addis_user_sim', simSlot);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('addis_session_token', token);
+      await prefs.setString('addis_user_name', name);
+      await prefs.setString('addis_user_phone', phone);
+      await prefs.setString('addis_user_sim', simSlot);
+    } catch (_) {}
 
     _sessionToken = token;
     userName = name;
@@ -243,11 +390,13 @@ class TransitState extends ChangeNotifier {
       );
     } catch (_) {}
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('addis_session_token');
-    await prefs.remove('addis_user_name');
-    await prefs.remove('addis_user_phone');
-    await prefs.remove('addis_user_sim');
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('addis_session_token');
+      await prefs.remove('addis_user_name');
+      await prefs.remove('addis_user_phone');
+      await prefs.remove('addis_user_sim');
+    } catch (_) {}
 
     isPassengerSignedIn = false;
     userName = "Guest Commuter";
@@ -258,15 +407,15 @@ class TransitState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ==============================================================================
-  // USER EXACT LOCATION & NEAREST AUTHORIZED SHELTER / TERMINAL PROXIMITY
-  // ==============================================================================
   bool isGpsPermissionGranted = false;
   bool isGpsLocating = false;
   LatLng? userCurrentLocation;
   String simplePlaceName = "AAU 5 Kilo Campus";
   String simplePlaceNameAm = "አምስት ኪሎ ቴክኖሎጂ ግቢ";
+  String simplePlaceNameOm = "Kaampaasii Tekinoloojii 5 Kiiloo AAU";
   String simpleAreaName = "Arada Subcity, Addis Ababa";
+  String simpleAreaNameAm = "አራዳ ክፍለ ከተማ፣ አዲስ አበባ";
+  String simpleAreaNameOm = "Kutaa Magaalaa Araadaa, Finfinnee";
   int gpsAccuracyMeters = 12;
 
   String nearestGpsStopName = "Megenagna Terminal (Gate 2)";
@@ -280,27 +429,29 @@ class TransitState extends ChangeNotifier {
   bool isUserOnActiveRoute = false;
   String nearestServingStopName = "Stadium Station (Gate 3)";
   String nearestServingStopNameAm = "ስታዲየም ፌርማታ (በር 3)";
+  String nearestServingStopNameOm = "Buufata Istaadiyeemii (Karra 3)";
   int nearestServingStopMeters = 3600;
   bool nearestServingStopHasShelter = true;
 
   String nearestTerminalName = "Mexico Square Terminal";
   String nearestTerminalNameAm = "ሜክሲኮ አደባባይ ተርሚናል";
+  String nearestTerminalNameOm = "Buufata Addabaabayii Meeksikoo";
   int nearestTerminalMeters = 4100;
 
   List<Map<String, dynamic>> officialStops = [
-    {"id": "SH_01", "name": "Megenagna Terminal (Gate 2)", "nameAm": "መገናኛ ተርሚናል (በር 2)", "lat": 9.0197, "lng": 38.7989, "stopType": "terminal", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": true, "orderLine4": 1, "orderLine4B": 1},
-    {"id": "SH_11", "name": "Lem Hotel Shelter", "nameAm": "ሌም ሆቴል ፌርማታ", "lat": 9.01788, "lng": 38.79590, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": false, "orderLine4": 2, "orderLine4B": null},
-    {"id": "SH_02", "name": "22 / Signal Shelter", "nameAm": "ሲግናል / 22 ፌርማታ ጥላ", "lat": 9.01621, "lng": 38.78966, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": false, "orderLine4": 3, "orderLine4B": null},
-    {"id": "SH_03", "name": "Hayahulet Bypass Stop", "nameAm": "22 ባይፓስ ፌርማታ", "lat": 9.0180, "lng": 38.7860, "stopType": "bay", "isAuthorized": true, "hasShelter": false, "servesLine4": false, "servesLine4B": true, "orderLine4": null, "orderLine4B": 2},
-    {"id": "SH_04", "name": "Haya Hulet Station (22)", "nameAm": "22 ማዞሪያ ፌርማታ", "lat": 9.01483, "lng": 38.78326, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": false, "orderLine4": 4, "orderLine4B": null},
-    {"id": "SH_05", "name": "St. Urael Church Stop", "nameAm": "ቅዱስ ኡራኤል ፌርማታ", "lat": 9.0160, "lng": 38.7780, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": false, "servesLine4B": true, "orderLine4": null, "orderLine4B": 3},
-    {"id": "SH_06", "name": "Bambis Supermarket Platform", "nameAm": "ባምቢስ የተፈቀደ ፌርማታ", "lat": 9.0130, "lng": 38.7710, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": false, "orderLine4": 5, "orderLine4B": null},
-    {"id": "SH_07", "name": "Kazanchis Commercial Hub", "nameAm": "ካዛንቺስ ንግድ ማዕከል ፌርማታ", "lat": 9.0142, "lng": 38.7700, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": false, "servesLine4B": true, "orderLine4": null, "orderLine4B": 4},
-    {"id": "SH_08", "name": "Estifanos / Meskel Sq. Shelter", "nameAm": "እስጢፋኖስ / መስቀል አደባባይ ፌርማታ", "lat": 9.01100, "lng": 38.76366, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": true, "orderLine4": 6, "orderLine4B": 5},
-    {"id": "SH_09", "name": "Stadium Station (Gate 3)", "nameAm": "ስታዲየም ፌርማታ (በር 3)", "lat": 9.01149, "lng": 38.76006, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": true, "orderLine4": 7, "orderLine4B": 6},
-    {"id": "SH_12", "name": "Legehar (Old Train Station)", "nameAm": "ለገሃር ፌርማታ", "lat": 9.01096, "lng": 38.75331, "stopType": "bay", "isAuthorized": true, "hasShelter": false, "servesLine4": true, "servesLine4B": true, "orderLine4": 8, "orderLine4B": 7},
-    {"id": "SH_13", "name": "Buna Ena Shay Stop", "nameAm": "ቡና እና ሻይ ፌርማታ", "lat": 9.01096, "lng": 38.74827, "stopType": "bay", "isAuthorized": true, "hasShelter": false, "servesLine4": true, "servesLine4B": true, "orderLine4": 9, "orderLine4B": 8},
-    {"id": "SH_10", "name": "Mexico Square Terminal", "nameAm": "ሜክሲኮ አደባባይ ተርሚናል", "lat": 9.0108, "lng": 38.7444, "stopType": "terminal", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": true, "orderLine4": 10, "orderLine4B": 9},
+    {"id": "SH_01", "name": "Megenagna Terminal (Gate 2)", "nameAm": "መገናኛ ተርሚናል (በር 2)", "nameOm": "Buufata Maganaanyaa (Karra 2)", "lat": 9.0197, "lng": 38.7989, "stopType": "terminal", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": true, "orderLine4": 1, "orderLine4B": 1},
+    {"id": "SH_11", "name": "Lem Hotel Shelter", "nameAm": "ሌም ሆቴል ፌርማታ", "nameOm": "Buufata Hoteela Leem", "lat": 9.01788, "lng": 38.79590, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": false, "orderLine4": 2, "orderLine4B": null},
+    {"id": "SH_02", "name": "22 / Signal Shelter", "nameAm": "ሲግናል / 22 ፌርማታ ጥላ", "nameOm": "Buufata Siignaalii / 22", "lat": 9.01621, "lng": 38.78966, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": false, "orderLine4": 3, "orderLine4B": null},
+    {"id": "SH_03", "name": "Hayahulet Bypass Stop", "nameAm": "22 ባይፓስ ፌርማታ", "nameOm": "Iddoo Dhaabbii Baaypaasii 22", "lat": 9.0180, "lng": 38.7860, "stopType": "bay", "isAuthorized": true, "hasShelter": false, "servesLine4": false, "servesLine4B": true, "orderLine4": null, "orderLine4B": 2},
+    {"id": "SH_04", "name": "Haya Hulet Station (22)", "nameAm": "22 ማዞሪያ ፌርማታ", "nameOm": "Buufata 22 Maazooriyaa", "lat": 9.01483, "lng": 38.78326, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": false, "orderLine4": 4, "orderLine4B": null},
+    {"id": "SH_05", "name": "St. Urael Church Stop", "nameAm": "ቅዱስ ኡራኤል ፌርማታ", "nameOm": "Buufata Qiddus Uraa'el", "lat": 9.0160, "lng": 38.7780, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": false, "servesLine4B": true, "orderLine4": null, "orderLine4B": 3},
+    {"id": "SH_06", "name": "Bambis Supermarket Platform", "nameAm": "ባምቢስ የተፈቀደ ፌርማታ", "nameOm": "Buufata Baambis", "lat": 9.0130, "lng": 38.7710, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": false, "orderLine4": 5, "orderLine4B": null},
+    {"id": "SH_07", "name": "Kazanchis Commercial Hub", "nameAm": "ካዛንቺስ ንግድ ማዕከል ፌርማታ", "nameOm": "Giddugala Daldalaa Kaazaanchiis", "lat": 9.0142, "lng": 38.7700, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": false, "servesLine4B": true, "orderLine4": null, "orderLine4B": 4},
+    {"id": "SH_08", "name": "Estifanos / Meskel Sq. Shelter", "nameAm": "እስጢፋኖስ / መስቀል አደባባይ ፌርማታ", "nameOm": "Buufata Isxifaanos / Addabaabayii Masqalaa", "lat": 9.01100, "lng": 38.76366, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": true, "orderLine4": 6, "orderLine4B": 5},
+    {"id": "SH_09", "name": "Stadium Station (Gate 3)", "nameAm": "ስታዲየም ፌርማታ (በር 3)", "nameOm": "Buufata Istaadiyeemii (Karra 3)", "lat": 9.01149, "lng": 38.76006, "stopType": "shelter", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": true, "orderLine4": 7, "orderLine4B": 6},
+    {"id": "SH_12", "name": "Legehar (Old Train Station)", "nameAm": "ለገሃር ፌርማታ", "nameOm": "Lagaahaar (Buufata Baaburaa Durii)", "lat": 9.01096, "lng": 38.75331, "stopType": "bay", "isAuthorized": true, "hasShelter": false, "servesLine4": true, "servesLine4B": true, "orderLine4": 8, "orderLine4B": 7},
+    {"id": "SH_13", "name": "Buna Ena Shay Stop", "nameAm": "ቡና እና ሻይ ፌርማታ", "nameOm": "Iddoo Dhaabbii Bunaa fi Shaayii", "lat": 9.01096, "lng": 38.74827, "stopType": "bay", "isAuthorized": true, "hasShelter": false, "servesLine4": true, "servesLine4B": true, "orderLine4": 9, "orderLine4B": 8},
+    {"id": "SH_10", "name": "Mexico Square Terminal", "nameAm": "ሜክሲኮ አደባባይ ተርሚናል", "nameOm": "Buufata Addabaabayii Meeksikoo", "lat": 9.0108, "lng": 38.7444, "stopType": "terminal", "isAuthorized": true, "hasShelter": true, "servesLine4": true, "servesLine4B": true, "orderLine4": 10, "orderLine4B": 9},
   ];
 
   String selectedBusId = "ANB-1042";
@@ -334,14 +485,14 @@ class TransitState extends ChangeNotifier {
   int get etaMinutes => isBus1Selected ? bus1Eta : bus2Eta;
   double get speedKmh => isBus1Selected ? bus1Speed : bus2Speed;
   List<String> get activePassedList => isBus1Selected ? bus1PassedList : bus2PassedList;
-  String get activePassedText => activePassedList.isEmpty ? (isAmharic ? "ከመገናኛ ተርሚናል እየተነሳ ነው" : "Starting at Megenagna Terminal") : activePassedList.join(" ➔ ");
+  String get activePassedText => activePassedList.isEmpty ? tr("Starting at Megenagna Terminal", "ከመገናኛ ተርሚናል እየተነሳ ነው", "Buufata Maganaanyaa irraa ka'aa jira") : activePassedList.map(localizedStopName).join(" ➔ ");
   String get activeApproachingText {
-    final base = isBus1Selected ? bus1ApproachingText : bus2ApproachingText;
+    final base = localizedStopName(isBus1Selected ? bus1ApproachingText : bus2ApproachingText);
     final distM = isBus1Selected ? bus1DistanceToNextM : bus2DistanceToNextM;
-    return distM != null ? "$base (${distM}m)" : base;
+    return distM != null ? "$base ($distM${tr("m", "ሜ", "m")})" : base;
   }
   List<String> get activeUpcomingList => isBus1Selected ? bus1UpcomingList : bus2UpcomingList;
-  String get activeUpcomingText => activeUpcomingList.isEmpty ? (isAmharic ? "ወደ ሜክሲኮ አደባባይ ተርሚናል ደርሷል" : "Arriving at Mexico Square Terminal") : activeUpcomingList.join(" ➔ ");
+  String get activeUpcomingText => activeUpcomingList.isEmpty ? tr("Arriving at Mexico Square Terminal", "ወደ ሜክሲኮ አደባባይ ተርሚናል ደርሷል", "Buufata Meeksikoo ga'aa jira") : activeUpcomingList.map(localizedStopName).join(" ➔ ");
   Map<String, dynamic>? get activeShelterNotice => isBus1Selected ? bus1ShelterNotice : bus2ShelterNotice;
 
   List<Map<String, dynamic>> get activeRouteShelters {
@@ -357,54 +508,81 @@ class TransitState extends ChangeNotifier {
   }
 
   String formatMeters(int meters) {
-    if (meters >= 1000) return "${(meters / 1000).toStringAsFixed(1)} km";
-    return "${meters}m";
+    if (meters >= 1000) return "${(meters / 1000).toStringAsFixed(1)} ${tr("km", "ኪ.ሜ", "km")}";
+    return "$meters${tr("m", "ሜ", "m")}";
   }
 
   String get boardingRecommendationTitle {
     if (isUserOnActiveRoute) {
-      return isAmharic ? "በመስመሩ ላይ ነዎት — የሚጠብቁበት ፌርማታ" : "On Route • Wait at Authorized Stop";
+      return tr(
+        "On Route • Wait at Authorized Stop",
+        "በመስመሩ ላይ ነዎት — የሚጠብቁበት ፌርማታ",
+        "Karaa irra jirtu • Buufata eeyyamametti eegaa",
+      );
     }
-    return isAmharic ? "ከመስመሩ ውጭ ነዎት — የሚቀርብ ተርሚናል" : "Away from Bus Route • Head to Terminal";
+    return tr(
+      "Away from Bus Route • Head to Terminal",
+      "ከመስመሩ ውጭ ነዎት — የሚቀርብ ተርሚናል",
+      "Karaa irraa fagaattaniittu • Gara buufataatti deemaa",
+    );
   }
 
   String get boardingRecommendationMessage {
-    final lineLabel = isBus1Selected ? "Line 4 (ANB-1042)" : "Line 4B (ANB-1088)";
-    final stopName = isAmharic ? nearestServingStopNameAm : nearestServingStopName;
-    final terminalName = isAmharic ? nearestTerminalNameAm : nearestTerminalName;
+    final lineLabel = isBus1Selected
+        ? tr("Line 4 (ANB-1042)", "መስመር 4 (ANB-1042)", "Sarara 4 (ANB-1042)")
+        : tr("Line 4B (ANB-1088)", "መስመር 4B (ANB-1088)", "Sarara 4B (ANB-1088)");
+    final stopName = tr(nearestServingStopName, nearestServingStopNameAm, nearestServingStopNameOm);
+    final terminalName = tr(nearestTerminalName, nearestTerminalNameAm, nearestTerminalNameOm);
 
     if (isUserOnActiveRoute) {
       final shelterNote = nearestServingStopHasShelter
-          ? (isAmharic ? " (ጥላ ያለው)" : " (Covered Shelter)")
+          ? tr(" (Covered Shelter)", " (ጥላ ያለው)", " (Gaaddisa qabu)")
           : "";
       final passedNote = hasCurrentBusPassedNearestStop
-          ? (isAmharic
-              ? " • አሁን ያለው አውቶቡስ ይህን ፌርማታ አልፏል፤ ለቀጣዩ አውቶቡስ እዚህ ይጠብቁ"
-              : " • Current bus already departed here; wait here for the next unit")
+          ? tr(
+              " • Current bus already departed here; wait here for the next unit",
+              " • አሁን ያለው አውቶቡስ ይህን ፌርማታ አልፏል፤ ለቀጣዩ አውቶቡስ እዚህ ይጠብቁ",
+              " • Awtoobisiin ammaa buufata kana darbeera; isa itti aanu asuma eegaa",
+            )
           : "";
-      return isAmharic
-          ? "ለ$lineLabel እባክዎ በ${formatMeters(nearestServingStopMeters)} ርቀት ላይ በሚገኘው «$stopName»$shelterNote የተፈቀደ ፌርማታ ይጠብቁ$passedNote።"
-          : "For $lineLabel, please wait at $stopName$shelterNote (${formatMeters(nearestServingStopMeters)})$passedNote.";
+      return tr(
+        "For $lineLabel, please wait at $stopName$shelterNote (${formatMeters(nearestServingStopMeters)})$passedNote.",
+        "ለ$lineLabel እባክዎ በ${formatMeters(nearestServingStopMeters)} ርቀት ላይ በሚገኘው «$stopName»$shelterNote የተፈቀደ ፌርማታ ይጠብቁ$passedNote።",
+        "Sarara $lineLabel f, buufata eeyyamame \"$stopName\"$shelterNote (${formatMeters(nearestServingStopMeters)}) irratti eegaa$passedNote.",
+      );
     }
 
     final distRouteTxt = formatMeters(distanceToActiveRouteMeters);
     if (nearestTerminalName == nearestServingStopName) {
-      return isAmharic
-          ? "ከ$lineLabel መስመር $distRouteTxt ርቀት ላይ ነዎት። ለመሳፈር በ${formatMeters(nearestTerminalMeters)} ወደሚገኘው «$terminalName» ተርሚናል ይሂዱ።"
-          : "You are $distRouteTxt away from the $lineLabel route. Head to nearest terminal: $terminalName (${formatMeters(nearestTerminalMeters)}) to board.";
+      return tr(
+        "You are $distRouteTxt away from the $lineLabel route. Head to nearest terminal: $terminalName (${formatMeters(nearestTerminalMeters)}) to board.",
+        "ከ$lineLabel መስመር $distRouteTxt ርቀት ላይ ነዎት። ለመሳፈር በ${formatMeters(nearestTerminalMeters)} ወደሚገኘው «$terminalName» ተርሚናል ይሂዱ።",
+        "Karaa $lineLabel irraa $distRouteTxt fagaattaniittu. Yaabbachuuf gara buufata dhiyoo $terminalName (${formatMeters(nearestTerminalMeters)}) deemaa.",
+      );
     }
-    return isAmharic
-        ? "ከ$lineLabel መስመር $distRouteTxt ርቀት ላይ ነዎት። ወደ ቅርቡ ተርሚናል «$terminalName» (${formatMeters(nearestTerminalMeters)}) ወይም ወደ ቅርቡ የተፈቀደ ፌርማታ «$stopName» (${formatMeters(nearestServingStopMeters)}) ይሂዱ።"
-        : "You are $distRouteTxt away from $lineLabel. Stand at nearest terminal $terminalName (${formatMeters(nearestTerminalMeters)}) or nearest authorized stop $stopName (${formatMeters(nearestServingStopMeters)}).";
+    return tr(
+      "You are $distRouteTxt away from $lineLabel. Stand at nearest terminal $terminalName (${formatMeters(nearestTerminalMeters)}) or nearest authorized stop $stopName (${formatMeters(nearestServingStopMeters)}).",
+      "ከ$lineLabel መስመር $distRouteTxt ርቀት ላይ ነዎት። ወደ ቅርቡ ተርሚናል «$terminalName» (${formatMeters(nearestTerminalMeters)}) ወይም ወደ ቅርቡ የተፈቀደ ፌርማታ «$stopName» (${formatMeters(nearestServingStopMeters)}) ይሂዱ።",
+      "Karaa $lineLabel irraa $distRouteTxt fagaattaniittu. Gara buufata guddaa dhiyoo $terminalName (${formatMeters(nearestTerminalMeters)}) ykn buufata eeyyamame $stopName (${formatMeters(nearestServingStopMeters)}) deemaa.",
+    );
   }
 
-  String get realStreetName => isAmharic ? simplePlaceNameAm : simplePlaceName;
-  String get realSubcityName => simpleAreaName;
+  String get realStreetName => tr(simplePlaceName, simplePlaceNameAm, simplePlaceNameOm);
+  String get realSubcityName => tr(simpleAreaName, simpleAreaNameAm, simpleAreaNameOm);
+  String get localizedNearestGpsStop => localizedStopName(nearestGpsStopName);
+  String get localizedWalkDistanceText {
+    final mins = (nearestStopMeters / 80).ceil();
+    return tr(
+      "${nearestStopMeters}m walk • ~$mins mins",
+      "${nearestStopMeters}ሜ የእግር ጉዞ • ~$mins ደቂቃ",
+      "Deemsa miilaa ${nearestStopMeters}m • ~daq. $mins",
+    );
+  }
   String get exactCoordinatesText => "${userCurrentLocation?.latitude.toStringAsFixed(4) ?? '9.0440'}° N, ${userCurrentLocation?.longitude.toStringAsFixed(4) ?? '38.7615'}° E";
 
   String? activeDelayNotice;
-  final String serverUrl = "http://localhost:5000";
-  IO.Socket? _socket;
+  final String serverUrl = const String.fromEnvironment('API_URL', defaultValue: 'http://localhost:5000');
+  io.Socket? _socket;
 
   TransitState() {
     _computeNearestOfficialStop(const LatLng(9.0440, 38.7615));
@@ -419,10 +597,10 @@ class TransitState extends ChangeNotifier {
         txId: "ANB-TX-9841",
         busId: "ANB-1042",
         line: "Line 4 Anbessa Express",
-        boardingStop: "Megenagna Terminal",
+        boardingStop: "Megenagna Terminal (Gate 2)",
         destination: "Mexico Square Terminal",
         amount: 5.00,
-        time: "Today, 08:34 AM",
+        time: "08:34 AM",
         qrCode: "ANBESSA-PASS-1042",
         passengerName: "Sample Pass",
         passengerCount: 1,
@@ -469,20 +647,32 @@ class TransitState extends ChangeNotifier {
   }) async {
     lastPaymentError = null;
     if (!isPassengerSignedIn) {
-      lastPaymentError = isAmharic ? "እባክዎ መጀመሪያ ይግቡ" : "Please sign in and verify your phone first";
+      lastPaymentError = tr(
+        "Please sign in and verify your phone first",
+        "እባክዎ መጀመሪያ ይግቡ",
+        "Maaloo dura seenaa lakkoofsa keessan mirkaneessaa",
+      );
       return null;
     }
 
     final cleanPin = pin.trim();
     if (!RegExp(r'^\d{4}$').hasMatch(cleanPin)) {
-      lastPaymentError = isAmharic ? "4 አሃዝ የክፍያ PIN ያስገቡ" : "Enter your 4-digit Payment PIN";
+      lastPaymentError = tr(
+        "Enter your 4-digit Payment PIN",
+        "4 አሃዝ የክፍያ PIN ያስገቡ",
+        "PIN kaffaltii dijiitii 4 galchaa",
+      );
       return null;
     }
 
     final int riders = passengerCount.clamp(1, 4);
     final double totalFare = 5.00 * riders;
     if (walletBalance < totalFare) {
-      lastPaymentError = isAmharic ? "በቂ ቀሪ ሂሳብ የለም" : "Insufficient wallet balance for $riders rider(s)";
+      lastPaymentError = tr(
+        "Insufficient wallet balance for $riders rider(s)",
+        "በቂ ቀሪ ሂሳብ የለም",
+        "Hafteen herregaa gahaan hin jiru",
+      );
       return null;
     }
 
@@ -511,21 +701,43 @@ class TransitState extends ChangeNotifier {
           'simSlot': selectedSimSlot,
           'sessionToken': _sessionToken,
           'pin': cleanPin,
+          'commuterLat': userCurrentLocation?.latitude,
+          'commuterLng': userCurrentLocation?.longitude,
         }),
       );
-      if (res.statusCode == 401) {
+      if (res.statusCode == 401 || res.statusCode == 402 || res.statusCode == 403 || res.statusCode == 429) {
         final err = jsonDecode(res.body);
-        lastPaymentError = isAmharic ? "የክፍያ PIN ትክክል አይደለም" : (err['error']?.toString() ?? "Invalid Payment PIN");
+        lastPaymentError = err['error']?.toString() ?? tr("Payment rejected", "ክፍያው አልተሳካም", "Kaffaltiin kufameera");
         return null;
       }
       if (res.statusCode == 200) {
         final body = jsonDecode(res.body);
+        if (body['walletBalance'] is num) {
+          walletBalance = (body['walletBalance'] as num).toDouble();
+        } else {
+          walletBalance -= totalFare;
+        }
         final tx = body['tx'];
         if (tx is Map) {
           syncedTxId = tx['txId']?.toString() ?? generatedTxId;
           syncedTime = tx['time']?.toString() ?? fallbackTime;
           syncedStop = tx['station']?.toString() ?? boardingStop;
         }
+        final serverReceipt = TransitReceipt(
+          txId: syncedTxId,
+          busId: scannedBusId,
+          line: lineName,
+          boardingStop: syncedStop,
+          destination: "Mexico Square Terminal",
+          amount: totalFare,
+          time: syncedTime,
+          qrCode: (tx is Map && tx['qrCode'] != null) ? tx['qrCode'].toString() : "ANBESSA-PASS-$scannedBusId-$syncedTxId",
+          passengerName: userName,
+          passengerCount: riders,
+        );
+        tripHistory.insert(0, serverReceipt);
+        notifyListeners();
+        return serverReceipt;
       }
     } catch (_) {}
 
@@ -583,6 +795,7 @@ class TransitState extends ChangeNotifier {
           final data = jsonDecode(res.body);
           simplePlaceName = data['simpleName'] ?? "AAU 5 Kilo Campus";
           simplePlaceNameAm = data['simpleNameAm'] ?? "አምስት ኪሎ ቴክኖሎጂ ግቢ";
+          simplePlaceNameOm = data['simpleNameOm'] ?? simplePlaceName;
           simpleAreaName = data['area'] ?? "Arada, Addis Ababa";
         }
       } catch (_) {}
@@ -659,11 +872,13 @@ class TransitState extends ChangeNotifier {
 
     nearestServingStopName = closestServing["name"];
     nearestServingStopNameAm = closestServing["nameAm"] ?? closestServing["name"];
+    nearestServingStopNameOm = closestServing["nameOm"] ?? closestServing["name"];
     nearestServingStopMeters = minServingMeters.round();
     nearestServingStopHasShelter = closestServing["hasShelter"] == true;
 
     nearestTerminalName = closestTerminal["name"];
     nearestTerminalNameAm = closestTerminal["nameAm"] ?? closestTerminal["name"];
+    nearestTerminalNameOm = closestTerminal["nameOm"] ?? closestTerminal["name"];
     nearestTerminalMeters = minTerminalMeters.round();
 
     distanceToActiveRouteMeters = _pointToActiveRouteMeters(userPos, activeRouteShelters);
@@ -676,7 +891,10 @@ class TransitState extends ChangeNotifier {
     userCurrentLocation = coords;
     simplePlaceName = name;
     simplePlaceNameAm = name;
+    simplePlaceNameOm = name;
     simpleAreaName = subcity;
+    simpleAreaNameAm = subcity;
+    simpleAreaNameOm = subcity;
     _computeNearestOfficialStop(coords);
     notifyListeners();
   }
@@ -692,7 +910,7 @@ class TransitState extends ChangeNotifier {
   }
 
   void _initSocket() {
-    _socket = IO.io(serverUrl, <String, dynamic>{'transports': ['websocket'], 'autoConnect': true});
+    _socket = io.io(serverUrl, <String, dynamic>{'transports': ['websocket'], 'autoConnect': true});
     _socket?.on('telemetry_update', (data) => _updateBus(data));
     _socket?.on('route_delay_broadcast', (data) {
       activeDelayNotice = "⚠️ ${data['line']}: +${data['delayMinutes']}m (${data['cause']})";
