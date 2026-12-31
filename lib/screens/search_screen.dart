@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import '../models/transit_state.dart';
 import '../widgets/language_selector.dart';
+import '../widgets/addis_backdrop.dart';
 
 class PlaceItem {
   final String name;
@@ -47,9 +48,9 @@ class SearchScreen extends StatelessWidget {
     final bool servesLine4B = state.doesLinePassThroughStop("ANB-1088", state.nearestGpsStopName);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FB),
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F223A),
+        backgroundColor: const Color(0xFF0B162C),
         elevation: 0,
         leading: onBackToHome != null
             ? IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: onBackToHome)
@@ -58,26 +59,30 @@ class SearchScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(state.tr("Anbessa Route Navigator", "የአንበሳ አውቶቡስ መስመሮች", "Qajeelcha Sarara Anbassaa"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-            Text(state.tr("Megenagna ➔ Mexico Pilot Corridor", "መገናኛ ➔ ሜክሲኮ ፓይለት ኮሪደር", "Sarara Maganaanyaa ➔ Meeksikoo"), style: const TextStyle(color: Colors.white60, fontSize: 10)),
+            Text(
+              state.tr("Megenagna ➔ Mexico Pilot Corridor", "መገናኛ ➔ ሜክሲኮ ፓይለት ኮሪደር", "Sarara Maganaanyaa ➔ Meeksikoo"),
+              style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10.5, fontWeight: FontWeight.w600),
+            ),
           ],
         ),
         actions: [
           Padding(padding: const EdgeInsets.only(right: 10), child: Center(child: LanguageSelectorChip(state: state))),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-              color: const Color(0xFF0F223A),
-              child: Container(
+      body: AddisBackdrop(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 30),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. GPS LOCATION & SEARCH CARD
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Colors.white.withOpacity(0.86),
                   borderRadius: BorderRadius.circular(18),
-                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)],
+                  boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 12)],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +91,7 @@ class SearchScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                           decoration: BoxDecoration(
                             color: const Color(0xFFDCFCE7),
                             borderRadius: BorderRadius.circular(8),
@@ -98,7 +103,7 @@ class SearchScreen extends StatelessWidget {
                               const SizedBox(width: 6),
                               Text(
                                 state.tr(
-                                  "REAL-TIME GPS LOCKED (±${state.gpsAccuracyMeters}m)",
+                                  "REAL-TIME GPS LOCKED (±${state.gpsAccuracyMeters}M)",
                                   "ትክክለኛ GPS (±${state.gpsAccuracyMeters}ሜ)",
                                   "GPS KALLATTII (±${state.gpsAccuracyMeters}m)",
                                 ),
@@ -115,11 +120,11 @@ class SearchScreen extends StatelessWidget {
                             child: Row(
                               children: [
                                 if (state.isGpsLocating)
-                                  const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0284C7)))
+                                  const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0F223A)))
                                 else
-                                  const Icon(Icons.refresh, color: Color(0xFF0284C7), size: 14),
+                                  const Icon(Icons.refresh, color: Color(0xFF0F223A), size: 14),
                                 const SizedBox(width: 4),
-                                Text(state.tr("Re-scan", "አድስ", "Haaromsi"), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0284C7))),
+                                Text(state.tr("Re-scan", "አድስ", "Haaromsi"), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F223A))),
                               ],
                             ),
                           ),
@@ -128,34 +133,35 @@ class SearchScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
 
-                    Text(state.realStreetName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: Color(0xFF0F223A))),
+                    Text(state.realStreetName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: Color(0xFF0F172A))),
                     const SizedBox(height: 4),
                     Text("${state.realSubcityName} • ${state.exactCoordinatesText}", style: const TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500)),
 
-                    const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider(height: 1)),
+                    const SizedBox(height: 12),
 
                     SizedBox(
                       width: double.infinity,
                       height: 42,
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFF0284C7), width: 1.5),
+                          backgroundColor: const Color(0xFFFFFBEB),
+                          side: const BorderSide(color: Color(0xFFFCA5A5), width: 1.3),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: () => _openPlaceSearchSheet(context, state),
-                        icon: const Icon(Icons.search, color: Color(0xFF0284C7), size: 18),
+                        icon: const Icon(Icons.search, color: Color(0xFFB91C1C), size: 18),
                         label: Text(
                           state.tr("Pick or Search Another Stop (15+ Places)", "ሌላ ፌርማታ ወይም ቦታ ይምረጡ", "Buufata ykn Iddoo Biraa Filadhu"),
-                          style: const TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.bold, fontSize: 12),
+                          style: const TextStyle(color: Color(0xFFB91C1C), fontWeight: FontWeight.bold, fontSize: 12),
                         ),
                       ),
                     ),
 
-                    const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider(height: 1)),
+                    const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(height: 1)),
 
                     Row(
                       children: [
-                        const Icon(Icons.location_on, color: Colors.redAccent, size: 22),
+                        const Icon(Icons.location_on, color: Color(0xFFB91C1C), size: 22),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -167,7 +173,7 @@ class SearchScreen extends StatelessWidget {
                               ),
                               Text(
                                 state.localizedStopName("Mexico Square Terminal"),
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F223A)),
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF0F172A)),
                               ),
                             ],
                           ),
@@ -177,125 +183,123 @@ class SearchScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
 
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFF86EFAC), width: 1.8),
-                boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(color: const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(8)),
-                    child: const Icon(Icons.directions_walk, color: Color(0xFF15803D), size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          state.tr("NEAREST ANBESSA BOARDING STOP", "የተገኘ ቅርብ የመሳፈሪያ ፌርማታ", "BUUFATA YAABBANNOO DHIYOO"),
-                          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF15803D), letterSpacing: 0.5),
-                        ),
-                        Text(state.localizedNearestGpsStop, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF0F223A))),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(state.localizedWalkDistanceText, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
-                ],
-              ),
-            ),
-
-            if (state.activeDelayNotice != null)
+              // 2. NEAREST BOARDING STOP CARD
               Container(
-                margin: const EdgeInsets.fromLTRB(16, 6, 16, 4),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD97706), width: 1.5)),
+                margin: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.86),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFF86EFAC), width: 1.4),
+                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2))],
+                ),
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFB45309), size: 22),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(state.activeDelayNotice!, style: const TextStyle(color: Color(0xFF92400E), fontSize: 11, fontWeight: FontWeight.bold))),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(color: const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(10)),
+                      child: const Icon(Icons.directions_walk, color: Color(0xFF15803D), size: 18),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            state.tr("NEAREST ANBESSA BOARDING STOP", "የተገኘ ቅርብ የመሳፈሪያ ፌርማታ", "BUUFATA YAABBANNOO DHIYOO"),
+                            style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF15803D), letterSpacing: 0.5),
+                          ),
+                          Text(state.localizedNearestGpsStop, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(state.localizedWalkDistanceText, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
                   ],
                 ),
               ),
 
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-              child: Text(
-                state.tr("Anbessa Routes Passing Your Stop", "በዚህ ፌርማታ የሚያልፉ የአንበሳ መስመሮች", "Sararoota Anbassaa Buufata Keessan Darban"),
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                servesLine4 && servesLine4B
-                    ? state.tr(
-                        "Both lines serve this terminal and diverge along different avenues toward Mexico.",
-                        "ሁለቱም መስመሮች በዚህ ፌርማታ ያገለግላሉ፤ ከመነሻው በኋላ ተለያይተው ይጓዛሉ።",
-                        "Sararoonni lamaanuu buufata kana ni tajaajilu; gara Meeksikootti karaa adda addaa deemu.",
-                      )
-                    : state.tr(
-                        "Filtered strictly to lines directly calling at ${state.localizedNearestGpsStop}.",
-                        "በ«${state.localizedNearestGpsStop}» በቀጥታ የሚያልፈው መስመር ተለይቷል።",
-                        "Sarara kallattiin \"${state.localizedNearestGpsStop}\" darbu qofatu filatame.",
-                      ),
-                style: const TextStyle(fontSize: 11, color: Colors.grey),
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            if (servesLine4)
-              _buildAnbessaVisualCard(
-                state: state,
-                busId: "ANB-1042",
-                lineTitle: state.tr("Line 4 Anbessa Express", "መስመር 4 ኤክስፕረስ (በ22 እና ባምቢስ)", "Sarara 4 Anbassaa Ariifataa (22 & Baambis)"),
-                divergenceNote: state.tr(
-                  "Runs via Lem Hotel ➔ 22 Mazoria ➔ Bambis ➔ Stadium ➔ Mexico",
-                  "በሌም ሆቴል ➔ 22 ማዞሪያ ➔ ባምቢስ ➔ ስታዲየም ➔ ሜክሲኮ",
-                  "Hoteela Leem ➔ 22 Maazooriyaa ➔ Baambis ➔ Istaadiyeemii ➔ Meeksikoo",
+              if (state.activeDelayNotice != null)
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD97706), width: 1.5)),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.warning_amber_rounded, color: Color(0xFFB45309), size: 22),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(state.activeDelayNotice!, style: const TextStyle(color: Color(0xFF92400E), fontSize: 11, fontWeight: FontWeight.bold))),
+                    ],
+                  ),
                 ),
-                etaValue: "${state.bus1Eta}",
-                speedValue: state.bus1Speed.toStringAsFixed(1),
-                accentColor: const Color(0xFF0284C7),
-                isFastest: !servesLine4B || state.bus1Eta <= state.bus2Eta,
-                onTap: () {
-                  state.selectBus("ANB-1042");
-                  onSelectBus?.call();
-                },
-              ),
 
-            if (servesLine4B)
-              _buildAnbessaVisualCard(
-                state: state,
-                busId: "ANB-1088",
-                lineTitle: state.tr("Line 4B Anbessa Local", "መስመር 4B ሎካል (በኡራኤል እና ካዛንቺስ)", "Sarara 4B Anbassaa Naannoo (Uraa'el & Kaazaanchiis)"),
-                divergenceNote: state.tr(
-                  "Runs via Urael Church ➔ Kazanchis ➔ Estifanos ➔ Stadium ➔ Mexico",
-                  "በቅዱስ ኡራኤል ➔ ካዛንቺስ ➔ እስጢፋኖስ ➔ ስታዲየም ➔ ሜክሲኮ",
-                  "Qiddus Uraa'el ➔ Kaazaanchiis ➔ Isxifaanos ➔ Istaadiyeemii ➔ Meeksikoo",
+              // 3. ROUTES PASSING YOUR STOP (WHITE & GOLD ON DARK BACKDROP)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 3),
+                child: Text(
+                  state.tr("Anbessa Routes Passing Your Stop", "በዚህ ፌርማታ የሚያልፉ የአንበሳ መስመሮች", "Sararoota Anbassaa Buufata Keessan Darban"),
+                  style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: Colors.white),
                 ),
-                etaValue: "${state.bus2Eta}",
-                speedValue: state.bus2Speed.toStringAsFixed(1),
-                accentColor: const Color(0xFFD97706),
-                isFastest: !servesLine4 || state.bus2Eta < state.bus1Eta,
-                onTap: () {
-                  state.selectBus("ANB-1088");
-                  onSelectBus?.call();
-                },
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  servesLine4 && servesLine4B
+                      ? state.tr(
+                          "Both lines serve this terminal and diverge along different avenues toward Mexico.",
+                          "ሁለቱም መስመሮች በዚህ ፌርማታ ያገለግላሉ፤ ከመነሻው በኋላ ተለያይተው ይጓዛሉ።",
+                          "Sararoonni lamaanuu buufata kana ni tajaajilu; gara Meeksikootti karaa adda addaa deemu.",
+                        )
+                      : state.tr(
+                          "Filtered strictly to lines directly calling at ${state.localizedNearestGpsStop}.",
+                          "በ«${state.localizedNearestGpsStop}» በቀጥታ የሚያልፈው መስመር ተለይቷል።",
+                          "Sarara kallattiin \"${state.localizedNearestGpsStop}\" darbu qofatu filatame.",
+                        ),
+                  style: const TextStyle(fontSize: 11, color: Color(0xFFFDE68A), fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(height: 10),
 
-            const SizedBox(height: 24),
-          ],
+              if (servesLine4)
+                _buildAnbessaVisualCard(
+                  state: state,
+                  busId: "ANB-1042",
+                  lineTitle: state.tr("Line 4 Anbessa Express", "መስመር 4 ኤክስፕረስ (በ22 እና ባምቢስ)", "Sarara 4 Anbassaa Ariifataa (22 & Baambis)"),
+                  divergenceNote: state.tr(
+                    "Runs via Lem Hotel ➔ 22 Mazoria ➔ Bambis ➔ Stadium ➔ Mexico",
+                    "በሌም ሆቴል ➔ 22 ማዞሪያ ➔ ባምቢስ ➔ ስታዲየም ➔ ሜክሲኮ",
+                    "Hoteela Leem ➔ 22 Maazooriyaa ➔ Baambis ➔ Istaadiyeemii ➔ Meeksikoo",
+                  ),
+                  etaValue: "${state.bus1Eta}",
+                  speedValue: state.bus1Speed.toStringAsFixed(1),
+                  isFastest: !servesLine4B || state.bus1Eta <= state.bus2Eta,
+                  onTap: () {
+                    state.selectBus("ANB-1042");
+                    onSelectBus?.call();
+                  },
+                ),
+
+              if (servesLine4B)
+                _buildAnbessaVisualCard(
+                  state: state,
+                  busId: "ANB-1088",
+                  lineTitle: state.tr("Line 4B Anbessa Local", "መስመር 4B ሎካል (በኡራኤል እና ካዛንቺስ)", "Sarara 4B Anbassaa Naannoo (Uraa'el & Kaazaanchiis)"),
+                  divergenceNote: state.tr(
+                    "Runs via Urael Church ➔ Kazanchis ➔ Estifanos ➔ Stadium ➔ Mexico",
+                    "በቅዱስ ኡራኤል ➔ ካዛንቺስ ➔ እስጢፋኖስ ➔ ስታዲየም ➔ ሜክሲኮ",
+                    "Qiddus Uraa'el ➔ Kaazaanchiis ➔ Isxifaanos ➔ Istaadiyeemii ➔ Meeksikoo",
+                  ),
+                  etaValue: "${state.bus2Eta}",
+                  speedValue: state.bus2Speed.toStringAsFixed(1),
+                  isFastest: !servesLine4 || state.bus2Eta < state.bus1Eta,
+                  onTap: () {
+                    state.selectBus("ANB-1088");
+                    onSelectBus?.call();
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -308,80 +312,72 @@ class SearchScreen extends StatelessWidget {
     required String divergenceNote,
     required String etaValue,
     required String speedValue,
-    required Color accentColor,
     required bool isFastest,
     required VoidCallback onTap,
   }) {
     final speedUnit = state.tr("km/h", "ኪ.ሜ/ሰ", "km/sa");
     final etaUnit = state.tr("MINS", "ደቂቃ", "DAQ.");
+    const Color crimson = Color(0xFFB91C1C);
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: isFastest ? Border.all(color: accentColor, width: 2) : Border.all(color: Colors.grey.shade300),
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))],
+        color: Colors.white.withOpacity(0.88),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: isFastest ? const Color(0xFFEAB308) : Colors.white24, width: isFastest ? 1.8 : 1.0),
+        boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 10, offset: Offset(0, 4))],
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Column(
           children: [
             Container(
-              height: 92,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+              height: 88,
+              decoration: const BoxDecoration(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 gradient: LinearGradient(
-                  colors: [const Color(0xFF0F223A), accentColor],
+                  colors: [Color(0xD97F1D1D), Color(0xE0B91C1C)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
               ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    right: -10,
-                    bottom: -10,
-                    child: Icon(Icons.directions_bus, size: 110, color: Colors.white.withOpacity(0.12)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(color: const Color(0xFFD4A017), borderRadius: BorderRadius.circular(6)),
-                                child: Text(
-                                  state.tr("ANBESSA CITY BUS", "አንበሳ የከተማ አውቶቡስ", "AWTOOBISII ANBASSAA"),
-                                  style: const TextStyle(color: Color(0xFF0F223A), fontWeight: FontWeight.bold, fontSize: 9),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(lineTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5)),
-                            ],
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(color: const Color(0xFFEAB308), borderRadius: BorderRadius.circular(6)),
+                            child: Text(
+                              state.tr("ANBESSA CITY BUS", "አንበሳ የከተማ አውቶቡስ", "AWTOOBISII ANBASSAA"),
+                              style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w900, fontSize: 9),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                          child: Column(
-                            children: [
-                              Text("$etaValue $etaUnit", style: TextStyle(color: accentColor, fontWeight: FontWeight.w900, fontSize: 15)),
-                              Text(state.tr("ETA", "መድረሻ", "GA'UMSA"), style: const TextStyle(color: Colors.grey, fontSize: 9, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                      ],
+                          const SizedBox(height: 6),
+                          Text(lineTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text("$etaValue $etaUnit", style: const TextStyle(color: crimson, fontWeight: FontWeight.w900, fontSize: 14.5)),
+                          Text(state.tr("ETA", "መድረሻ", "GA'UMSA"), style: const TextStyle(color: Colors.grey, fontSize: 9, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(
@@ -391,17 +387,17 @@ class SearchScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.alt_route, color: Colors.teal, size: 14),
+                      const Icon(Icons.alt_route, color: crimson, size: 15),
                       const SizedBox(width: 6),
-                      Expanded(child: Text(divergenceNote, style: const TextStyle(color: Color(0xFF0F223A), fontSize: 11, fontWeight: FontWeight.bold))),
+                      Expanded(child: Text(divergenceNote, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 11.5, fontWeight: FontWeight.w700))),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("🚍 $busId • $speedValue $speedUnit", style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                      Text(state.tr("Fare: 5.00 ETB", "ታሪፍ፡ 5.00 ብር", "Kaffaltii: Qarshii 5.00"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F223A))),
+                      Text("🚍 $busId • $speedValue $speedUnit", style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569))),
+                      Text(state.tr("Fare: 5.00 ETB", "ታሪፍ፡ 5.00 ብር", "Kaffaltii: Qarshii 5.00"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F172A))),
                     ],
                   ),
                   const Divider(height: 18),
@@ -410,9 +406,9 @@ class SearchScreen extends StatelessWidget {
                     children: [
                       Text(
                         state.tr("TAP TO TRACK LIVE ON MAP", "አውቶቡሱን በካርታ ለመከታተል ይጫኑ", "KAARTAA IRRAA HORDOFUUF TUQAA"),
-                        style: TextStyle(color: accentColor, fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.4),
+                        style: const TextStyle(color: crimson, fontWeight: FontWeight.w800, fontSize: 11, letterSpacing: 0.4),
                       ),
-                      Icon(Icons.arrow_forward_ios, size: 12, color: accentColor),
+                      const Icon(Icons.arrow_forward_ios, size: 12, color: crimson),
                     ],
                   ),
                 ],
@@ -490,7 +486,7 @@ class _FastPlaceSearchModalState extends State<_FastPlaceSearchModal> {
         children: [
           Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)))),
           const SizedBox(height: 16),
-          Text(s.tr("Pick Your Boarding Stop", "የመሳፈሪያ ቦታዎን ይምረጡ", "Buufata Yaabbannoo Filadhu"), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F223A))),
+          Text(s.tr("Pick Your Boarding Stop", "የመሳፈሪያ ቦታዎን ይምረጡ", "Buufata Yaabbannoo Filadhu"), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
           const SizedBox(height: 12),
           TextField(
             controller: _searchCtrl,
@@ -500,7 +496,7 @@ class _FastPlaceSearchModalState extends State<_FastPlaceSearchModal> {
               filled: true,
               fillColor: const Color(0xFFF1F5F9),
               hintText: s.tr("Type stop (e.g. 22, Urael, Kazanchis...)", "ምሳሌ፡ 22 ማዞሪያ፣ ኡራኤል፣ ካዛንቺስ...", "Fakkeenyaaf: 22, Uraa'el, Kaazaanchiis..."),
-              prefixIcon: const Icon(Icons.search, color: Color(0xFF0284C7)),
+              prefixIcon: const Icon(Icons.search, color: Color(0xFFB91C1C)),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             ),
             onChanged: _filterPlaces,
@@ -516,7 +512,7 @@ class _FastPlaceSearchModalState extends State<_FastPlaceSearchModal> {
                 final sub = s.tr(place.categoryEn, place.categoryAm, place.categoryOm);
                 return ListTile(
                   dense: true,
-                  leading: const Icon(Icons.location_on, color: Color(0xFF0284C7)),
+                  leading: const Icon(Icons.location_on, color: Color(0xFFB91C1C)),
                   title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                   subtitle: Text(sub, style: const TextStyle(fontSize: 11, color: Colors.grey)),
                   onTap: () {

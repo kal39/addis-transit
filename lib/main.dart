@@ -71,7 +71,7 @@ class _RootNavigationShellState extends State<RootNavigationShell> {
         onTap: (index) => setState(() => _currentIndex = index),
         type: BottomNavigationBarType.fixed,
         backgroundColor: Colors.white,
-        selectedItemColor: const Color(0xFF0284C7),
+        selectedItemColor: const Color(0xFFB91C1C),
         unselectedItemColor: Colors.grey,
         showUnselectedLabels: true,
         selectedLabelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
@@ -85,7 +85,7 @@ class _RootNavigationShellState extends State<RootNavigationShell> {
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.alt_route),
-            activeIcon: const Icon(Icons.alt_route, color: Color(0xFF0284C7)),
+            activeIcon: const Icon(Icons.alt_route, color: Color(0xFFB91C1C)),
             label: state.tr("Routes", "መስመሮች", "Karaalee"),
           ),
           BottomNavigationBarItem(

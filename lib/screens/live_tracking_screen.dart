@@ -746,7 +746,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             right: 0,
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 44, 16, 14),
-              color: const Color(0xFF0F223A),
+              color: const Color(0xFF0B162C),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -764,7 +764,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         ),
                         Text(
                           state.tr("Megenagna ➔ Mexico • Live Radar", "መገናኛ ➔ ሜክሲኮ • የቀጥታ ራዳር", "Maganaanyaa ➔ Meeksikoo • Raadaara Kallattii"),
-                          style: const TextStyle(color: Colors.white60, fontSize: 11),
+                          style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -772,7 +772,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.swap_horiz, color: Colors.cyanAccent),
+                        icon: const Icon(Icons.swap_horiz, color: Color(0xFFFBBF24)),
                         tooltip: state.tr("Switch Route", "መስመር ቀይር", "Sarara Jijjiiri"),
                         onPressed: () => state.selectBus(isBus1 ? "ANB-1088" : "ANB-1042"),
                       ),
@@ -822,12 +822,18 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             minChildSize: 0.25,
             maxChildSize: 0.86,
             builder: (context, scrollController) {
-              return Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(topLeft: Radius.circular(28), topRight: Radius.circular(28)),
-                  boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 20, offset: Offset(0, -6))],
-                ),
+              return Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1160),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.96),
+                      borderRadius: const BorderRadius.only(topLeft: Radius.circular(28), topRight: Radius.circular(28)),
+                      boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 20, offset: Offset(0, -6))],
+                    ),
                 child: ListView(
                   controller: scrollController,
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -904,12 +910,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       height: 50,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0F223A),
+                          backgroundColor: const Color(0xFFB91C1C),
                           elevation: 3,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () => openMandatoryQrBoardingFlow(context, state, isAm),
-                        icon: const Icon(Icons.qr_code_scanner, color: Colors.cyanAccent, size: 22),
+                        icon: const Icon(Icons.qr_code_scanner, color: Color(0xFFFDE68A), size: 22),
                         label: Text(
                           state.tr(
                             "Scan Bus Door QR on Arrival (5.00 ETB)",
@@ -922,8 +928,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     ),
                   ],
                 ),
-              );
-            },
+              ),
+            ),
+          ),
+        );
+        },
           ),
         ],
       ),
@@ -962,7 +971,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         borderRadius: BorderRadius.circular(8),
         boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
       ),
-      child: IconButton(icon: Icon(icon, color: const Color(0xFF0F223A), size: 16), padding: EdgeInsets.zero, onPressed: onTap),
+      child: IconButton(icon: Icon(icon, color: const Color(0xFF0B162C), size: 16), padding: EdgeInsets.zero, onPressed: onTap),
     );
   }
 

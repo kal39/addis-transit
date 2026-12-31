@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/transit_state.dart';
 import '../widgets/language_selector.dart';
+import '../widgets/addis_backdrop.dart';
 import 'qr_boarding_scanner.dart';
 
 class WalletScreen extends StatefulWidget {
@@ -57,9 +58,8 @@ class _WalletScreenState extends State<WalletScreen> {
     final isAm = state.isAmharic;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FB),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F223A),
+        backgroundColor: const Color(0xFF0B162C),
         elevation: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,7 +72,7 @@ class _WalletScreenState extends State<WalletScreen> {
               state.isPassengerSignedIn
                   ? "${state.userName} • ${state.selectedSimSlot}"
                   : state.tr("OTP + 4-Digit PIN required for payments", "ለክፍያ OTP እና ባለ 4 አሃዝ PIN ያስፈልጋል", "Kaffaltiif OTP fi PIN dijiitii 4 barbaachisa"),
-              style: const TextStyle(color: Colors.cyanAccent, fontSize: 11, fontFamily: 'monospace'),
+              style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontFamily: 'monospace'),
             ),
           ],
         ),
@@ -86,151 +86,154 @@ class _WalletScreenState extends State<WalletScreen> {
             ),
         ],
       ),
-      body: !state.isPassengerSignedIn
-          ? _buildSignInView(state)
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF0F223A), Color(0xFF0284C7)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+      body: AddisBackdrop(
+        child: !state.isPassengerSignedIn
+            ? _buildSignInView(state)
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xCC7F1D1D), Color(0xD4991B1B), Color(0xCCB91C1C)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: const Color(0xFFEAB308).withOpacity(0.5)),
+                      boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 14, offset: Offset(0, 6))],
                     ),
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 12, offset: Offset(0, 6))],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              state.tr("ANBESSA TRANSIT PASS", "የአንበሳ የጉዞ ካርድ", "KAARDII GEEJJIBAA ANBASSAA"),
+                              style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(color: const Color(0xFFEAB308), borderRadius: BorderRadius.circular(8)),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.verified_user, color: Color(0xFF0F172A), size: 10),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    state.tr("OTP + PIN PROTECTED", "በOTP እና PIN የተጠበቀ", "OTP fi PIN'n EEGAMA"),
+                                    style: const TextStyle(color: Color(0xFF0F172A), fontSize: 9, fontWeight: FontWeight.w900),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        Text(state.tr("Current Balance", "ቀሪ የሂሳብ መጠን", "Haftee Herregaa"), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                        Text(
+                          state.tr("${state.walletBalance.toStringAsFixed(2)} ETB", "${state.walletBalance.toStringAsFixed(2)} ብር", "Qarshii ${state.walletBalance.toStringAsFixed(2)}"),
+                          style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: Text("${state.userName} (${state.userPhoneNumber})", style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                            ),
+                            InkWell(
+                              onTap: () async {
+                                final ok = await state.topUpWallet(100.0);
+                                if (ok && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(state.tr("Topped up +100.00 ETB on server!", "100.00 ብር ተጨምሯል!", "Qarshii 100.00 dabalamanii jiru!")),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+                                child: Text(
+                                  state.tr("+100 ETB Top Up", "+100 ብር ጨምር", "+Qar. 100 Dabali"),
+                                  style: const TextStyle(color: Color(0xFFB91C1C), fontWeight: FontWeight.bold, fontSize: 11),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  const SizedBox(height: 16),
+
+                  InkWell(
+                    onTap: () => openMandatoryQrBoardingFlow(context, state, isAm),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.87),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFEAB308), width: 1.5),
+                        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            state.tr("ANBESSA TRANSIT PASS", "የአንበሳ የጉዞ ካርድ", "KAARDII GEEJJIBAA ANBASSAA"),
-                            style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.2),
-                          ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(color: Colors.teal.shade400, borderRadius: BorderRadius.circular(8)),
-                            child: Row(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(color: const Color(0xFFFEE2E2), borderRadius: BorderRadius.circular(12)),
+                            child: const Icon(Icons.qr_code_scanner, color: Color(0xFFB91C1C), size: 28),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.verified_user, color: Colors.white, size: 10),
-                                const SizedBox(width: 4),
                                 Text(
-                                  state.tr("OTP + PIN PROTECTED", "በOTP እና PIN የተጠበቀ", "OTP fi PIN'n EEGAMA"),
-                                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                                  state.tr("Scan Bus Door QR to Board & Pay", "በአውቶቡስ በር QR ኮድ ቃኝተው ይክፈሉ", "QR Balbala Awtoobisii Skaanii Godhaa Kaffalaa"),
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF0F172A)),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  state.tr(
+                                    "Mandatory Bus QR verification • 5.00 ETB/Rider • PIN protected",
+                                    "የአውቶቡሱን በር QR መቃኘት ግዴታ ነው • 5.00 ብር/ተሳፋሪ",
+                                    "QR balbalaa skaanii gochuun dirqama • Qar. 5.00/Nama",
+                                  ),
+                                  style: const TextStyle(fontSize: 11, color: Color(0xFFB91C1C), fontWeight: FontWeight.w700),
                                 ),
                               ],
                             ),
                           ),
+                          const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFFB91C1C)),
                         ],
                       ),
-                      const SizedBox(height: 18),
-                      Text(state.tr("Current Balance", "ቀሪ የሂሳብ መጠን", "Haftee Herregaa"), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
                       Text(
-                        state.tr("${state.walletBalance.toStringAsFixed(2)} ETB", "${state.walletBalance.toStringAsFixed(2)} ብር", "Qarshii ${state.walletBalance.toStringAsFixed(2)}"),
-                        style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900),
+                        state.tr("Recent Trips & Digital Receipts", "የቅርብ ጊዜ ጉዞዎች እና ደረሰኞች", "Imalawwan Dhiyoo fi Nagaheewwan"),
+                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Flexible(
-                            child: Text("${state.userName} (${state.userPhoneNumber})", style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
-                          ),
-                          InkWell(
-                            onTap: () async {
-                              final ok = await state.topUpWallet(100.0);
-                              if (ok && context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(state.tr("Topped up +100.00 ETB on server!", "100.00 ብር ተጨምሯል!", "Qarshii 100.00 dabalamanii jiru!")),
-                                  ),
-                                );
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
-                              child: Text(
-                                state.tr("+100 ETB Top Up", "+100 ብር ጨምር", "+Qar. 100 Dabali"),
-                                style: const TextStyle(color: Color(0xFF0F223A), fontWeight: FontWeight.bold, fontSize: 11),
-                              ),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        state.tr("${state.tripHistory.length} Trips", "${state.tripHistory.length} ጉዞዎች", "Imala ${state.tripHistory.length}"),
+                        style: const TextStyle(fontSize: 11, color: Color(0xFFFDE68A), fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
-                InkWell(
-                  onTap: () => openMandatoryQrBoardingFlow(context, state, isAm),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFF0284C7), width: 1.5),
-                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(12)),
-                          child: const Icon(Icons.qr_code_scanner, color: Color(0xFF0284C7), size: 28),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                state.tr("Scan Bus Door QR to Board & Pay", "በአውቶቡስ በር QR ኮድ ቃኝተው ይክፈሉ", "QR Balbala Awtoobisii Skaanii Godhaa Kaffalaa"),
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF0F223A)),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                state.tr(
-                                  "Mandatory Bus QR verification • 5.00 ETB/Rider • PIN protected",
-                                  "የአውቶቡሱን በር QR መቃኘት ግዴታ ነው • 5.00 ብር/ተሳፋሪ",
-                                  "QR balbalaa skaanii gochuun dirqama • Qar. 5.00/Nama",
-                                ),
-                                style: const TextStyle(fontSize: 11, color: Color(0xFF0284C7), fontWeight: FontWeight.w700),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF0284C7)),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      state.tr("Recent Trips & Digital Receipts", "የቅርብ ጊዜ ጉዞዎች እና ደረሰኞች", "Imalawwan Dhiyoo fi Nagaheewwan"),
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
-                    ),
-                    Text(
-                      state.tr("${state.tripHistory.length} Trips", "${state.tripHistory.length} ጉዞዎች", "Imala ${state.tripHistory.length}"),
-                      style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                ...state.tripHistory.map((receipt) => _buildReceiptCard(context, state, receipt)),
-              ],
-            ),
+                  ...state.tripHistory.map((receipt) => _buildReceiptCard(context, state, receipt)),
+                ],
+              ),
+      ),
     );
   }
 
@@ -242,22 +245,22 @@ class _WalletScreenState extends State<WalletScreen> {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Colors.white.withOpacity(0.87),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 10)],
+            border: Border.all(color: const Color(0xFFFDE68A)),
+            boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 12)],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.sim_card_outlined, color: Color(0xFF0284C7), size: 24),
+                  const Icon(Icons.sim_card_outlined, color: Color(0xFFB91C1C), size: 24),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       state.tr("Verify SIM Phone & Set Payment PIN", "የሲም ስልክ ያረጋግጡ እና የክፍያ PIN ይፍጠሩ", "Lakkoofsa SIM Mirkaneessaa PIN Uumaa"),
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0F223A)),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
                     ),
                   ),
                 ],
@@ -276,7 +279,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 value: _selectedSim,
                 decoration: InputDecoration(
                   labelText: state.tr("Active Device SIM Slot", "በስልኩ ውስጥ ያለው ሲም ካርድ", "SIM Bilbila Keessaa"),
-                  prefixIcon: const Icon(Icons.sim_card),
+                  prefixIcon: const Icon(Icons.sim_card, color: Color(0xFFB91C1C)),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 items: sims.map((s) => DropdownMenuItem(value: s, child: Text(s, style: const TextStyle(fontSize: 13)))).toList(),
@@ -289,7 +292,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 controller: _nameController,
                 decoration: InputDecoration(
                   labelText: state.tr("Full Name", "ሙሉ ስም", "Maqaa Guutuu"),
-                  prefixIcon: const Icon(Icons.person_outline),
+                  prefixIcon: const Icon(Icons.person_outline, color: Color(0xFFB91C1C)),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
               ),
@@ -302,7 +305,7 @@ class _WalletScreenState extends State<WalletScreen> {
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
                         labelText: state.tr("Phone Number on $_selectedSim", "የሲም ስልክ ቁጥር ($_selectedSim)", "Lakkoofsa Bilbilaa ($_selectedSim)"),
-                        prefixIcon: const Icon(Icons.phone_android),
+                        prefixIcon: const Icon(Icons.phone_android, color: Color(0xFFB91C1C)),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
@@ -310,7 +313,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   const SizedBox(width: 8),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0284C7),
+                      backgroundColor: const Color(0xFFD97706),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -345,7 +348,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: state.tr("4-Digit OTP Code", "ባለ 4 አሃዝ OTP ኮድ", "Koodii OTP dijiitii 4"),
-                    prefixIcon: const Icon(Icons.sms_outlined),
+                    prefixIcon: const Icon(Icons.sms_outlined, color: Color(0xFFB91C1C)),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -360,7 +363,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: state.tr("Create 4-Digit Payment PIN", "ባለ 4 አሃዝ የክፍያ PIN ይፍጠሩ", "PIN kaffaltii dijiitii 4 uumaa"),
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFB91C1C)),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -380,11 +383,11 @@ class _WalletScreenState extends State<WalletScreen> {
                 height: 48,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F223A),
+                    backgroundColor: const Color(0xFFB91C1C),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: _otpSent ? () => _completeRegistration(state) : () => _requestOtp(state),
-                  icon: const Icon(Icons.verified_user, color: Colors.cyanAccent),
+                  icon: const Icon(Icons.verified_user, color: Color(0xFFFDE68A)),
                   label: Text(
                     _otpSent
                         ? state.tr("Verify OTP & Activate Wallet", "OTP አረጋግጠው ዋሌቱን ይክፈቱ", "OTP Mirkaneessaa Boorsaa Banaa")
@@ -412,9 +415,9 @@ class _WalletScreenState extends State<WalletScreen> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Colors.white.withOpacity(0.87),
           borderRadius: BorderRadius.circular(16),
-          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -424,8 +427,8 @@ class _WalletScreenState extends State<WalletScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.qr_code_2, color: Color(0xFFEA580C), size: 22),
+                    decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(10)),
+                    child: const Icon(Icons.qr_code_2, color: Color(0xFFB91C1C), size: 22),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -438,7 +441,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             "$lineLabel (${receipt.passengerCount} ተሳፋሪ)",
                             "$lineLabel (Imalaa ${receipt.passengerCount})",
                           ),
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F223A)),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F172A)),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -460,7 +463,7 @@ class _WalletScreenState extends State<WalletScreen> {
               children: [
                 Text(
                   state.tr("-${receipt.amount.toStringAsFixed(2)} ETB", "-${receipt.amount.toStringAsFixed(2)} ብር", "-Qar. ${receipt.amount.toStringAsFixed(2)}"),
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.redAccent),
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Color(0xFFB91C1C)),
                 ),
                 const SizedBox(height: 4),
                 Container(

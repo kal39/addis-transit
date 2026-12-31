@@ -93,7 +93,7 @@ void showOfficialBoardingPassDialog(
                 width: double.infinity,
                 child: TextButton(
                   style: TextButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F223A),
+                    backgroundColor: const Color(0xFFB91C1C),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -291,7 +291,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.92,
       decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
+        color: Color(0xFF0B162C),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(20, 18, 20, MediaQuery.of(context).viewInsets.bottom + 20),
@@ -324,7 +324,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                           "SIM filadhaa, OTP'n mirkaneessaa PIN dijiitii 4 uumaa",
                         )),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.cyanAccent, fontSize: 11, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
 
@@ -415,7 +415,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                     const SizedBox(width: 8),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0284C7),
+                        backgroundColor: const Color(0xFFB91C1C),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -508,7 +508,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                     const SizedBox(width: 8),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0284C7),
+                        backgroundColor: const Color(0xFFB91C1C),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -571,9 +571,9 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
-                            color: selected ? const Color(0xFF0284C7) : Colors.white10,
+                            color: selected ? const Color(0xFFB91C1C) : Colors.white10,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: selected ? Colors.cyanAccent : Colors.white24),
+                            border: Border.all(color: selected ? const Color(0xFFEAB308) : Colors.white24),
                           ),
                           child: Text("$count", textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
                         ),
@@ -623,7 +623,7 @@ class _MandatoryQrBoardingModalState extends State<_MandatoryQrBoardingModal> {
                 height: 48,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0284C7),
+                    backgroundColor: const Color(0xFFB91C1C),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: isProcessing ? null : _triggerPay,

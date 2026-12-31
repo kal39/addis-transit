@@ -81,22 +81,22 @@ class _RootNavigationShellState extends State<RootNavigationShell> {
           BottomNavigationBarItem(
             icon: const Icon(Icons.home_outlined),
             activeIcon: const Icon(Icons.home),
-            label: state.isAmharic ? "ዋና ገጽ" : "Home",
+            label: state.tr("Home", "ዋና ገጽ", "Fuula Duraa"),
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.alt_route),
             activeIcon: const Icon(Icons.alt_route, color: Color(0xFF0284C7)),
-            label: state.isAmharic ? "መስመሮች" : "Routes",
+            label: state.tr("Routes", "መስመሮች", "Karaalee"),
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.map_outlined),
             activeIcon: const Icon(Icons.map),
-            label: state.isAmharic ? "ካርታ" : "Live Map",
+            label: state.tr("Live Map", "ቀጥታ ካርታ", "Kaartaa"),
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.account_balance_wallet_outlined),
             activeIcon: const Icon(Icons.account_balance_wallet),
-            label: state.isAmharic ? "ዋሌት" : "My Wallet",
+            label: state.tr("My Wallet", "ዋሌት", "Boorsaa"),
           ),
         ],
       ),
