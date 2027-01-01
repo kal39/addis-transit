@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/transit_state.dart';
-import '../widgets/language_selector.dart';
 import '../widgets/addis_backdrop.dart';
+import '../widgets/addis_brand_header.dart';
 import 'qr_boarding_scanner.dart';
 
 class WalletScreen extends StatefulWidget {
@@ -58,35 +58,24 @@ class _WalletScreenState extends State<WalletScreen> {
     final isAm = state.isAmharic;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0B162C),
-        elevation: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              state.tr("Anbessa Digital Wallet", "ዲጂታል ዋሌት እና ትኬት", "Boorsaa Diijitaalaa Anbassaa"),
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            Text(
-              state.isPassengerSignedIn
-                  ? "${state.userName} • ${state.selectedSimSlot}"
-                  : state.tr("OTP + 4-Digit PIN required for payments", "ለክፍያ OTP እና ባለ 4 አሃዝ PIN ያስፈልጋል", "Kaffaltiif OTP fi PIN dijiitii 4 barbaachisa"),
-              style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontFamily: 'monospace'),
-            ),
-          ],
-        ),
-        actions: [
-          Padding(padding: const EdgeInsets.only(right: 6), child: Center(child: LanguageSelectorChip(state: state))),
-          if (state.isPassengerSignedIn)
-            IconButton(
-              icon: const Icon(Icons.logout, color: Colors.white70),
-              tooltip: state.tr("Sign Out", "ውጣ", "Ba'i"),
-              onPressed: () => state.signOutPassenger(),
-            ),
-        ],
-      ),
-      body: AddisBackdrop(
+      body: Column(
+        children: [
+          AddisBrandHeader(
+            state: state,
+            subtitle: state.isPassengerSignedIn
+                ? "${state.userName} • ${state.selectedSimSlot}"
+                : state.tr("Anbessa Digital Wallet • OTP + PIN", "ዲጂታል ዋሌት • OTP እና PIN", "Boorsaa Diijitaalaa • OTP + PIN"),
+            extraActions: [
+              if (state.isPassengerSignedIn)
+                IconButton(
+                  icon: const Icon(Icons.logout, color: Colors.white70),
+                  tooltip: state.tr("Sign Out", "ውጣ", "Ba'i"),
+                  onPressed: () => state.signOutPassenger(),
+                ),
+            ],
+          ),
+          Expanded(
+            child: AddisBackdrop(
         child: !state.isPassengerSignedIn
             ? _buildSignInView(state)
             : ListView(
@@ -234,6 +223,9 @@ class _WalletScreenState extends State<WalletScreen> {
                 ],
               ),
       ),
+    ),
+  ],
+),
     );
   }
 

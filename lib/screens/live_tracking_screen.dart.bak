@@ -3,7 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import '../models/transit_state.dart';
-import '../widgets/language_selector.dart';
+import '../widgets/addis_brand_header.dart';
+import '../widgets/addis_backdrop.dart';
 import 'qr_boarding_scanner.dart';
 
 class LiveTrackingScreen extends StatefulWidget {
@@ -22,11 +23,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       _mapController.fitCamera(
         CameraFit.bounds(
           bounds: LatLngBounds.fromPoints([userPos, busPos]),
-          padding: const EdgeInsets.fromLTRB(40, 120, 40, 320),
+          padding: const EdgeInsets.all(42),
         ),
       );
     } catch (_) {
-      _mapController.move(busPos, 13.5);
+      _mapController.move(busPos, 13.8);
     }
   }
 
@@ -43,7 +44,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   Widget _buildTransitAdvisoryHero(TransitState state) {
     final bool onRoute = state.isUserOnActiveRoute;
     final Color accentColor = onRoute ? const Color(0xFF059669) : const Color(0xFFD97706);
-    final Color bgTint = onRoute ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB);
+    final Color bgTint = onRoute ? const Color(0xEBECFDF5) : const Color(0xEBFFFBEB);
     final Color borderColor = onRoute ? const Color(0xFF6EE7B7) : const Color(0xFFFCD34D);
     final Color bodyColor = onRoute ? const Color(0xFF065F46) : const Color(0xFF78350F);
     final IconData icon = onRoute ? Icons.hail : Icons.alt_route;
@@ -75,9 +76,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         color: bgTint,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: borderColor, width: 1.3),
-        boxShadow: [
-          BoxShadow(color: accentColor.withOpacity(0.08), blurRadius: 12, offset: const Offset(0, 4)),
-        ],
+        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -113,10 +112,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: accentColor,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
+                              decoration: BoxDecoration(color: accentColor, borderRadius: BorderRadius.circular(20)),
                               child: Text(
                                 statusChipText,
                                 style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900),
@@ -141,13 +137,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [Color(0xFF0284C7), Color(0xFF0D9488)]),
+                gradient: LinearGradient(colors: [Color(0xFF991B1B), Color(0xFFB91C1C)]),
               ),
               child: Row(
                 children: [
                   Icon(
                     (notice['hasShelter'] == true) ? Icons.roofing : Icons.directions_bus_filled,
-                    color: Colors.white,
+                    color: const Color(0xFFFDE68A),
                     size: 16,
                   ),
                   const SizedBox(width: 8),
@@ -160,10 +156,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.22),
+                      color: const Color(0xFFEAB308),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(state.tr("LIVE", "ቀጥታ", "KALLATTII"), style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900)),
+                    child: Text(state.tr("LIVE", "ቀጥታ", "KALLATTII"), style: const TextStyle(color: Color(0xFF0F172A), fontSize: 9, fontWeight: FontWeight.w900)),
                   ),
                 ],
               ),
@@ -213,11 +209,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF0F223A), Color(0xFF173153)],
+          colors: [Color(0xEB0F223A), Color(0xEB173153)],
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFF1E3A5F), width: 1.2),
-        boxShadow: const [BoxShadow(color: Color(0x260F172A), blurRadius: 12, offset: Offset(0, 4))],
+        boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 12, offset: Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -317,7 +313,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       border: Border.all(color: Colors.cyanAccent.withOpacity(0.4)),
                     ),
                     child: Text(
-                      "$distM${state.tr("m", "ሜ", "m")}",
+                      "$distM${state.tr('m', 'ሜ', 'm')}",
                       style: const TextStyle(color: Colors.cyanAccent, fontSize: 11, fontWeight: FontWeight.w900),
                     ),
                   ),
@@ -325,12 +321,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 ],
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: lineColor,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
+                  decoration: BoxDecoration(color: lineColor, borderRadius: BorderRadius.circular(9)),
                   child: Text(
-                    "$etaMin ${state.tr("MIN", "ደቂቃ", "DAQ.")}",
+                    "$etaMin ${state.tr('MIN', 'ደቂቃ', 'DAQ.')}",
                     style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
                   ),
                 ),
@@ -395,9 +388,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: Colors.white.withOpacity(0.92),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withOpacity(0.6)),
+        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,7 +466,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               dotColor = const Color(0xFFF59E0B);
               final distM = isBus1 ? state.bus1DistanceToNextM : state.bus2DistanceToNextM;
               statusLabel = distM != null
-                  ? state.tr("● APPROACHING • ${distM}m", "● እየቀረበ (${distM}ሜ)", "● DHIYAATAA • ${distM}m")
+                  ? state.tr("● APPROACHING • $distM${state.tr('m', 'ሜ', 'm')}", "● እየቀረበ ($distMሜ)", "● DHIYAATAA • ${distM}m")
                   : state.tr("● APPROACHING", "● እየቀረበ", "● DHIYAATAA");
               badgeBg = const Color(0xFFFEF3C7);
               badgeText = const Color(0xFFB45309);
@@ -601,6 +595,330 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
+  Widget _buildMapSection(TransitState state, bool isBus1, LatLng userPos, LatLng activeBusPos) {
+    return Stack(
+      children: [
+        FlutterMap(
+          mapController: _mapController,
+          options: MapOptions(
+            initialCenter: activeBusPos,
+            initialZoom: 13.8,
+            maxZoom: 18.0,
+            minZoom: 11.0,
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'et.edu.aau.addistransit',
+            ),
+            PolylineLayer(
+              polylines: [
+                Polyline(
+                  points: _routePoints(state, true),
+                  strokeWidth: isBus1 ? 6.0 : 3.0,
+                  color: isBus1 ? const Color(0xFF0284C7) : Colors.blue.withOpacity(0.35),
+                ),
+                Polyline(
+                  points: _routePoints(state, false),
+                  strokeWidth: !isBus1 ? 6.0 : 3.0,
+                  color: !isBus1 ? const Color(0xFFD97706) : Colors.orange.withOpacity(0.35),
+                  pattern: !isBus1 ? const StrokePattern.solid() : StrokePattern.dashed(segments: const [8, 6]),
+                ),
+              ],
+            ),
+            MarkerLayer(
+              markers: [
+                ...state.officialStops.map((stop) {
+                  final double lat = (stop['lat'] as num).toDouble();
+                  final double lng = (stop['lng'] as num).toDouble();
+                  final String label = state.tr(
+                    stop['name'].toString(),
+                    stop['nameAm']?.toString() ?? stop['name'].toString(),
+                    stop['nameOm']?.toString() ?? stop['name'].toString(),
+                  );
+                  final bool onActive = isBus1 ? (stop['servesLine4'] == true) : (stop['servesLine4B'] == true);
+                  final bool isOrigin = stop['id'] == 'SH_01';
+                  final bool isTerminal = stop['stopType'] == 'terminal' && !isOrigin;
+                  final bool hasShelter = stop['hasShelter'] == true;
+
+                  return _buildStopMarker(
+                    LatLng(lat, lng),
+                    label,
+                    isOrigin: isOrigin,
+                    isTerminal: isTerminal,
+                    hasShelter: hasShelter,
+                    isOnActiveRoute: onActive,
+                  );
+                }),
+                Marker(
+                  point: state.bus1Location,
+                  width: 148,
+                  height: 36,
+                  child: Center(
+                    child: _buildBusPin(
+                      state.tr("ANB-1042 (Line 4)", "ANB-1042 (መስመር 4)", "ANB-1042 (Sarara 4)"),
+                      const Color(0xFF0284C7),
+                    ),
+                  ),
+                ),
+                Marker(
+                  point: state.bus2Location,
+                  width: 148,
+                  height: 36,
+                  child: Center(
+                    child: _buildBusPin(
+                      state.tr("ANB-1088 (Line 4B)", "ANB-1088 (መስመር 4B)", "ANB-1088 (Sarara 4B)"),
+                      const Color(0xFFD97706),
+                    ),
+                  ),
+                ),
+                Marker(
+                  point: userPos,
+                  width: 136,
+                  height: 54,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2563EB),
+                          borderRadius: BorderRadius.circular(6),
+                          boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)],
+                        ),
+                        child: Text(
+                          state.tr("📍 YOU ARE HERE", "📍 እርስዎ እዚህ ነዎት", "📍 ISIN AS JIRTU"),
+                          style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2563EB),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2.5),
+                          boxShadow: const [BoxShadow(color: Color(0xFF2563EB), blurRadius: 10, spreadRadius: 2)],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        Positioned(
+          right: 14,
+          top: 12,
+          child: Column(
+            children: [
+              _buildMapFocusBtn(
+                label: state.tr("BOTH", "ሁለቱ", "LAMAAN"),
+                icon: Icons.zoom_out_map,
+                bgColor: const Color(0xFF10B981),
+                onTap: () => _fitBothInView(userPos, activeBusPos),
+              ),
+              const SizedBox(height: 6),
+              _buildMapFocusBtn(
+                label: state.tr("BUS", "አውቶቡስ", "BAASII"),
+                icon: Icons.directions_bus,
+                bgColor: const Color(0xFF0B162C),
+                onTap: () => _mapController.move(activeBusPos, 15.2),
+              ),
+              const SizedBox(height: 6),
+              _buildMapFocusBtn(
+                label: state.tr("ME", "እኔ", "ANA"),
+                icon: Icons.my_location,
+                bgColor: const Color(0xFF2563EB),
+                onTap: () => _mapController.move(userPos, 15.2),
+              ),
+              const SizedBox(height: 8),
+              _buildSmallMapBtn(Icons.add, () => _mapController.move(_mapController.camera.center, _mapController.camera.zoom + 1)),
+              const SizedBox(height: 4),
+              _buildSmallMapBtn(Icons.remove, () => _mapController.move(_mapController.camera.center, _mapController.camera.zoom - 1)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildScrollableDetails(TransitState state, bool isBus1, double busToUserKm, bool isAm) {
+    return AddisBackdrop(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xD97F1D1D), Color(0xE0B91C1C)]),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFEAB308).withOpacity(0.55)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isBus1
+                            ? state.tr("Line 4 Express (ANB-1042)", "መስመር 4 ኤክስፕረስ (ANB-1042)", "Sarara 4 Ariifataa (ANB-1042)")
+                            : state.tr("Line 4B Local (ANB-1088)", "መስመር 4B ሎካል (ANB-1088)", "Sarara 4B Naannoo (ANB-1088)"),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        state.tr("Megenagna ➔ Mexico • Live Radar", "መገናኛ ➔ ሜክሲኮ • የቀጥታ ራዳር", "Maganaanyaa ➔ Meeksikoo • Raadaara Kallattii"),
+                        style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFEAB308),
+                    foregroundColor: const Color(0xFF0F172A),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  onPressed: () => state.selectBus(isBus1 ? "ANB-1088" : "ANB-1042"),
+                  icon: const Icon(Icons.swap_horiz, size: 16),
+                  label: Text(
+                    state.tr("Switch Line", "መስመር ቀይር", "Jijjiiri"),
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.92),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withOpacity(0.6)),
+              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.person_pin_circle, color: Color(0xFF2563EB), size: 19),
+                    const SizedBox(width: 8),
+                    Text(
+                      state.tr("YOUR POSITION: ", "የእርስዎ ቦታ፡ ", "IDDOO KEESSAN: "),
+                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey),
+                    ),
+                    Expanded(
+                      child: Text(
+                        state.realStreetName,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
+                      ),
+                    ),
+                  ],
+                ),
+                const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Divider(height: 1)),
+                Row(
+                  children: [
+                    Icon(Icons.directions_bus, color: isBus1 ? const Color(0xFF0284C7) : const Color(0xFFD97706), size: 19),
+                    const SizedBox(width: 8),
+                    Text(
+                      state.tr("BUS POSITION: ", "አውቶቡሱ ያለበት፡ ", "IDDOO BAASII: "),
+                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey),
+                    ),
+                    Expanded(
+                      child: Text(
+                        "${state.tr('Approaching', 'ወደ', 'Gara')} ${state.activeApproachingText}",
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0F223A)),
+                      ),
+                    ),
+                    Text(
+                      "${busToUserKm.toStringAsFixed(1)} ${state.tr('km', 'ኪ.ሜ', 'km')}",
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFB91C1C)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          _buildTransitAdvisoryHero(state),
+          const SizedBox(height: 14),
+
+          _buildSummaryBoard(state, isBus1),
+          const SizedBox(height: 14),
+
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.92),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFFDE68A)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildMetricCol(
+                  "${isBus1 ? state.bus1Eta : state.bus2Eta} ${state.tr('MINS', 'ደቂቃ', 'DAQ.')}",
+                  state.tr("ARRIVING IN", "የመድረሻ ጊዜ", "YEROO GA'UMSAA"),
+                  isBus1 ? const Color(0xFF0284C7) : const Color(0xFFD97706),
+                ),
+                Container(width: 1, height: 28, color: const Color(0xFFCBD5E1)),
+                _buildMetricCol(
+                  "${busToUserKm.toStringAsFixed(1)} ${state.tr('KM', 'ኪ.ሜ', 'KM')}",
+                  state.tr("DISTANCE", "ርቀት", "FAGEENYA"),
+                  const Color(0xFF0F766E),
+                ),
+                Container(width: 1, height: 28, color: const Color(0xFFCBD5E1)),
+                _buildMetricCol(
+                  "${(isBus1 ? state.bus1Speed : state.bus2Speed).toStringAsFixed(1)} ${state.tr('km/h', 'ኪ.ሜ/ሰ', 'km/sa')}",
+                  state.tr("SPEED", "ፍጥነት", "ARIITII"),
+                  const Color(0xFFB91C1C),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          _buildDetailedTimeline(state, isBus1),
+          const SizedBox(height: 18),
+
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFB91C1C),
+                elevation: 4,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: () => openMandatoryQrBoardingFlow(context, state, isAm),
+              icon: const Icon(Icons.qr_code_scanner, color: Color(0xFFFDE68A), size: 22),
+              label: Text(
+                state.tr(
+                  "Scan Bus Door QR on Arrival (5.00 ETB)",
+                  "አውቶቡስ ሲደርስ QR ኮድ ይቃኙ (5.00 ብር)",
+                  "Yeroo Awtoobisiin Ga'u QR Skaanii Godhaa (Qar. 5.00)",
+                ),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TransitState>();
@@ -621,309 +939,59 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     }
 
     return Scaffold(
-      body: Stack(
+      body: Column(
         children: [
-          FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter: activeBusPos,
-              initialZoom: 13.5,
-              maxZoom: 18.0,
-              minZoom: 11.0,
-            ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'et.edu.aau.addistransit',
-              ),
-
-              PolylineLayer(
-                polylines: [
-                  Polyline(
-                    points: _routePoints(state, true),
-                    strokeWidth: isBus1 ? 6.0 : 3.0,
-                    color: isBus1 ? const Color(0xFF0284C7) : Colors.blue.withOpacity(0.35),
-                  ),
-                  Polyline(
-                    points: _routePoints(state, false),
-                    strokeWidth: !isBus1 ? 6.0 : 3.0,
-                    color: !isBus1 ? const Color(0xFFD97706) : Colors.orange.withOpacity(0.35),
-                    pattern: !isBus1 ? const StrokePattern.solid() : StrokePattern.dashed(segments: const [8, 6]),
-                  ),
-                ],
-              ),
-
-              MarkerLayer(
-                markers: [
-                  ...state.officialStops.map((stop) {
-                    final double lat = (stop['lat'] as num).toDouble();
-                    final double lng = (stop['lng'] as num).toDouble();
-                    final String label = state.tr(
-                      stop['name'].toString(),
-                      stop['nameAm']?.toString() ?? stop['name'].toString(),
-                      stop['nameOm']?.toString() ?? stop['name'].toString(),
-                    );
-                    final bool onActive = isBus1 ? (stop['servesLine4'] == true) : (stop['servesLine4B'] == true);
-                    final bool isOrigin = stop['id'] == 'SH_01';
-                    final bool isTerminal = stop['stopType'] == 'terminal' && !isOrigin;
-                    final bool hasShelter = stop['hasShelter'] == true;
-
-                    return _buildStopMarker(
-                      LatLng(lat, lng),
-                      label,
-                      isOrigin: isOrigin,
-                      isTerminal: isTerminal,
-                      hasShelter: hasShelter,
-                      isOnActiveRoute: onActive,
-                    );
-                  }),
-
-                  Marker(
-                    point: state.bus1Location,
-                    width: 148,
-                    height: 36,
-                    child: Center(
-                      child: _buildBusPin(
-                        state.tr("ANB-1042 (Line 4)", "ANB-1042 (መስመር 4)", "ANB-1042 (Sarara 4)"),
-                        const Color(0xFF0284C7),
-                      ),
-                    ),
-                  ),
-
-                  Marker(
-                    point: state.bus2Location,
-                    width: 148,
-                    height: 36,
-                    child: Center(
-                      child: _buildBusPin(
-                        state.tr("ANB-1088 (Line 4B)", "ANB-1088 (መስመር 4B)", "ANB-1088 (Sarara 4B)"),
-                        const Color(0xFFD97706),
-                      ),
-                    ),
-                  ),
-
-                  Marker(
-                    point: userPos,
-                    width: 136,
-                    height: 54,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2563EB),
-                            borderRadius: BorderRadius.circular(6),
-                            boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)],
-                          ),
-                          child: Text(
-                            state.tr("📍 YOU ARE HERE", "📍 እርስዎ እዚህ ነዎት", "📍 ISIN AS JIRTU"),
-                            style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Container(
-                          width: 14,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2563EB),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2.5),
-                            boxShadow: const [BoxShadow(color: Color(0xFF2563EB), blurRadius: 10, spreadRadius: 2)],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+          AddisBrandHeader(
+            state: state,
+            subtitle: isBus1
+                ? state.tr("Line 4 Express (ANB-1042) • Megenagna ➔ Mexico", "መስመር 4 ኤክስፕረስ (ANB-1042) • መገናኛ ➔ ሜክሲኮ", "Sarara 4 Ariifataa (ANB-1042)")
+                : state.tr("Line 4B Local (ANB-1088) • Megenagna ➔ Mexico", "መስመር 4B ሎካል (ANB-1088) • መገናኛ ➔ ሜክሲኮ", "Sarara 4B Naannoo (ANB-1088)"),
+            extraActions: [
+              IconButton(
+                icon: const Icon(Icons.swap_horiz, color: Color(0xFFFBBF24)),
+                tooltip: state.tr("Switch Route", "መስመር ቀይር", "Sarara Jijjiiri"),
+                onPressed: () => state.selectBus(isBus1 ? "ANB-1088" : "ANB-1042"),
               ),
             ],
           ),
 
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 44, 16, 14),
-              color: const Color(0xFF0B162C),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isBus1
-                              ? state.tr("Line 4 Express (ANB-1042)", "መስመር 4 ኤክስፕረስ (ANB-1042)", "Sarara 4 Ariifataa (ANB-1042)")
-                              : state.tr("Line 4B Local (ANB-1088)", "መስመር 4B ሎካል (ANB-1088)", "Sarara 4B Naannoo (ANB-1088)"),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                        ),
-                        Text(
-                          state.tr("Megenagna ➔ Mexico • Live Radar", "መገናኛ ➔ ሜክሲኮ • የቀጥታ ራዳር", "Maganaanyaa ➔ Meeksikoo • Raadaara Kallattii"),
-                          style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Row(
+          // RESPONSIVE SPLIT:
+          // Desktop / Web (width >= 900): 50% fixed Map on Left | 50% Scrollable Details on Right
+          // Mobile (width < 900): Fixed Upper-Half Map | Scrollable Lower-Half Details
+          Expanded(
+            child: LayoutBuilder(
+              builder: (ctx, constraints) {
+                final bool isWide = constraints.maxWidth >= 900;
+                if (isWide) {
+                  return Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.swap_horiz, color: Color(0xFFFBBF24)),
-                        tooltip: state.tr("Switch Route", "መስመር ቀይር", "Sarara Jijjiiri"),
-                        onPressed: () => state.selectBus(isBus1 ? "ANB-1088" : "ANB-1042"),
+                      Expanded(
+                        flex: 1,
+                        child: _buildMapSection(state, isBus1, userPos, activeBusPos),
                       ),
-                      LanguageSelectorChip(state: state),
+                      Container(width: 1.5, color: const Color(0xFF1E293B)),
+                      Expanded(
+                        flex: 1,
+                        child: _buildScrollableDetails(state, isBus1, busToUserKm, isAm),
+                      ),
                     ],
-                  ),
-                ],
-              ),
-            ),
-          ),
+                  );
+                }
 
-          Positioned(
-            right: 16,
-            top: 110,
-            child: Column(
-              children: [
-                _buildMapFocusBtn(
-                  label: state.tr("BOTH", "ሁለቱ", "LAMAAN"),
-                  icon: Icons.zoom_out_map,
-                  bgColor: const Color(0xFF10B981),
-                  onTap: () => _fitBothInView(userPos, activeBusPos),
-                ),
-                const SizedBox(height: 8),
-                _buildMapFocusBtn(
-                  label: state.tr("BUS", "አውቶቡስ", "BAASII"),
-                  icon: Icons.directions_bus,
-                  bgColor: const Color(0xFF0F223A),
-                  onTap: () => _mapController.move(activeBusPos, 15.2),
-                ),
-                const SizedBox(height: 8),
-                _buildMapFocusBtn(
-                  label: state.tr("ME", "እኔ", "ANA"),
-                  icon: Icons.my_location,
-                  bgColor: const Color(0xFF2563EB),
-                  onTap: () => _mapController.move(userPos, 15.2),
-                ),
-                const SizedBox(height: 12),
-                _buildSmallMapBtn(Icons.add, () => _mapController.move(_mapController.camera.center, _mapController.camera.zoom + 1)),
-                const SizedBox(height: 4),
-                _buildSmallMapBtn(Icons.remove, () => _mapController.move(_mapController.camera.center, _mapController.camera.zoom - 1)),
-              ],
-            ),
-          ),
-
-          DraggableScrollableSheet(
-            initialChildSize: 0.43,
-            minChildSize: 0.25,
-            maxChildSize: 0.86,
-            builder: (context, scrollController) {
-              return Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(topLeft: Radius.circular(28), topRight: Radius.circular(28)),
-                  boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 20, offset: Offset(0, -6))],
-                ),
-                child: ListView(
-                  controller: scrollController,
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                return Column(
                   children: [
-                    Center(
-                      child: Container(
-                        width: 44,
-                        height: 4.5,
-                        decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(3)),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Center(
-                      child: Text(
-                        state.tr(
-                          "Drag or scroll for detailed stop timeline & boarding QR",
-                          "ዝርዝር መረጃ ለማየት ወደ ላይ ይሳቡ",
-                          "Tarree buufataa fi QR arguuf ol harkisaa",
-                        ),
-                        style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B), fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    _buildTransitAdvisoryHero(state),
-
-                    const SizedBox(height: 14),
-
-                    _buildSummaryBoard(state, isBus1),
-
-                    const SizedBox(height: 14),
-
-                    Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFF1F5F9), Color(0xFFE0F2FE)],
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFBAE6FD)),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _buildMetricCol(
-                            "${isBus1 ? state.bus1Eta : state.bus2Eta} ${state.tr('MINS', 'ደቂቃ', 'DAQ.')}",
-                            state.tr("ARRIVING IN", "የመድረሻ ጊዜ", "YEROO GA'UMSAA"),
-                            isBus1 ? const Color(0xFF0284C7) : const Color(0xFFD97706),
-                          ),
-                          Container(width: 1, height: 28, color: const Color(0xFFCBD5E1)),
-                          _buildMetricCol(
-                            "${busToUserKm.toStringAsFixed(1)} ${state.tr('KM', 'ኪ.ሜ', 'KM')}",
-                            state.tr("DISTANCE", "ርቀት", "FAGEENYA"),
-                            const Color(0xFF0F766E),
-                          ),
-                          Container(width: 1, height: 28, color: const Color(0xFFCBD5E1)),
-                          _buildMetricCol(
-                            "${(isBus1 ? state.bus1Speed : state.bus2Speed).toStringAsFixed(1)} ${state.tr('km/h', 'ኪ.ሜ/ሰ', 'km/sa')}",
-                            state.tr("SPEED", "ፍጥነት", "ARIITII"),
-                            const Color(0xFF4338CA),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    _buildDetailedTimeline(state, isBus1),
-
-                    const SizedBox(height: 18),
-
                     SizedBox(
+                      height: constraints.maxHeight * 0.40,
                       width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFB91C1C),
-                          elevation: 3,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        onPressed: () => openMandatoryQrBoardingFlow(context, state, isAm),
-                        icon: const Icon(Icons.qr_code_scanner, color: Color(0xFFFDE68A), size: 22),
-                        label: Text(
-                          state.tr(
-                            "Scan Bus Door QR on Arrival (5.00 ETB)",
-                            "አውቶቡስ ሲደርስ QR ኮድ ይቃኙ (5.00 ብር)",
-                            "Yeroo Awtoobisiin Ga'u QR Skaanii Godhaa (Qar. 5.00)",
-                          ),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5),
-                        ),
-                      ),
+                      child: _buildMapSection(state, isBus1, userPos, activeBusPos),
+                    ),
+                    Expanded(
+                      child: _buildScrollableDetails(state, isBus1, busToUserKm, isAm),
                     ),
                   ],
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -962,7 +1030,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         borderRadius: BorderRadius.circular(8),
         boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
       ),
-      child: IconButton(icon: Icon(icon, color: const Color(0xFF0B162C), size: 16), padding: EdgeInsets.zero, onPressed: onTap),
+      child: IconButton(icon: Icon(icon, color: const Color(0xFF0F223A), size: 16), padding: EdgeInsets.zero, onPressed: onTap),
     );
   }
 

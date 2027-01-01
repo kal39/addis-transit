@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import '../models/transit_state.dart';
-import '../widgets/language_selector.dart';
 import '../widgets/addis_backdrop.dart';
+import '../widgets/addis_brand_header.dart';
 
 class PlaceItem {
   final String name;
@@ -48,28 +48,17 @@ class SearchScreen extends StatelessWidget {
     final bool servesLine4B = state.doesLinePassThroughStop("ANB-1088", state.nearestGpsStopName);
 
     return Scaffold(
-      extendBodyBehindAppBar: false,
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0B162C),
-        elevation: 0,
-        leading: onBackToHome != null
-            ? IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: onBackToHome)
-            : null,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(state.tr("Anbessa Route Navigator", "የአንበሳ አውቶቡስ መስመሮች", "Qajeelcha Sarara Anbassaa"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-            Text(
-              state.tr("Megenagna ➔ Mexico Pilot Corridor", "መገናኛ ➔ ሜክሲኮ ፓይለት ኮሪደር", "Sarara Maganaanyaa ➔ Meeksikoo"),
-              style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10.5, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-        actions: [
-          Padding(padding: const EdgeInsets.only(right: 10), child: Center(child: LanguageSelectorChip(state: state))),
-        ],
-      ),
-      body: AddisBackdrop(
+      body: Column(
+        children: [
+          AddisBrandHeader(
+            state: state,
+            subtitle: state.tr("Megenagna ➔ Mexico Pilot Corridor", "መገናኛ ➔ ሜክሲኮ ፓይለት ኮሪደር", "Sarara Maganaanyaa ➔ Meeksikoo"),
+            leadingAction: onBackToHome != null
+                ? IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: onBackToHome, padding: EdgeInsets.zero, constraints: const BoxConstraints())
+                : null,
+          ),
+          Expanded(
+            child: AddisBackdrop(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(4, 6, 4, 30),
           child: Column(
@@ -302,6 +291,9 @@ class SearchScreen extends StatelessWidget {
           ),
         ),
       ),
+    ),
+  ],
+),
     );
   }
 

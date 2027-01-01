@@ -489,7 +489,7 @@ class TransitState extends ChangeNotifier {
   String get activeApproachingText {
     final base = localizedStopName(isBus1Selected ? bus1ApproachingText : bus2ApproachingText);
     final distM = isBus1Selected ? bus1DistanceToNextM : bus2DistanceToNextM;
-    return distM != null ? "$base ($distM${tr("m", "ሜ", "m")})" : base;
+    return distM != null ? "$base ($distM${tr('m', 'ሜ', 'm')})" : base;
   }
   List<String> get activeUpcomingList => isBus1Selected ? bus1UpcomingList : bus2UpcomingList;
   String get activeUpcomingText => activeUpcomingList.isEmpty ? tr("Arriving at Mexico Square Terminal", "ወደ ሜክሲኮ አደባባይ ተርሚናል ደርሷል", "Buufata Meeksikoo ga'aa jira") : activeUpcomingList.map(localizedStopName).join(" ➔ ");
@@ -573,8 +573,8 @@ class TransitState extends ChangeNotifier {
   String get localizedWalkDistanceText {
     final mins = (nearestStopMeters / 80).ceil();
     return tr(
-      "${nearestStopMeters}m walk • ~$mins mins",
-      "${nearestStopMeters}ሜ የእግር ጉዞ • ~$mins ደቂቃ",
+      "$nearestStopMeters m walk • ~$mins mins",
+      "$nearestStopMetersሜ የእግር ጉዞ • ~$mins ደቂቃ",
       "Deemsa miilaa ${nearestStopMeters}m • ~daq. $mins",
     );
   }
@@ -884,7 +884,7 @@ class TransitState extends ChangeNotifier {
     distanceToActiveRouteMeters = _pointToActiveRouteMeters(userPos, activeRouteShelters);
     isUserOnActiveRoute = distanceToActiveRouteMeters <= 250 && nearestStopServesSelectedBus;
 
-    gpsWalkDistanceText = "${minMeters.round()}m walk • ~${(minMeters / 80).ceil()} mins";
+    gpsWalkDistanceText = "$nearestStopMeters m walk • ~${(minMeters / 80).ceil()} mins";
   }
 
   void setLocationFromCustomCoords(LatLng coords, String name, String subcity) {
